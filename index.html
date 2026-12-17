@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimensio — labo des dimensions</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --panel2:#0f141d; --line:#1f2836;
+    --txt:#e6edf3; --muted:#8b98a5; --accent:#5eb0ff; --accent2:#9b8cff;
+    --good:#54e39a; --warn:#ffcf5e; --hot:#ff6b9d; --photon:#ffd166;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 70% -10%, #15203200, #0b0e14 60%), var(--bg);
+    color:var(--txt);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    padding:18px 22px;border-bottom:1px solid var(--line);
+  }
+  header h1{margin:0;font-size:19px;letter-spacing:.3px}
+  header h1 b{color:var(--accent)}
+  header .sub{color:var(--muted);font-size:13px}
+  nav{display:flex;gap:6px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  nav button{
+    background:transparent;border:1px solid var(--line);color:var(--muted);
+    padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13.5px;transition:.15s;
+  }
+  nav button:hover{color:var(--txt);border-color:#2b3647}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:#06101d;font-weight:600}
+  main{padding:18px 22px;max-width:1300px;margin:0 auto}
+  .view{display:none}
+  .view.active{display:block}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .panel h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .stage{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;position:relative}
+  canvas{width:100%;display:block;border-radius:8px;background:#070a10;touch-action:none}
+  label.field{display:block;margin:12px 0 4px;font-size:12.5px;color:var(--muted)}
+  select,input[type=text]{
+    width:100%;background:#0b111b;border:1px solid var(--line);color:var(--txt);
+    border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit;
+  }
+  input[type=text]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row .val{min-width:58px;text-align:right;color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .seg button{flex:1;min-width:44px;background:#0b111b;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:8px 4px;cursor:pointer;font-size:13px}
+  .seg button.active{background:var(--accent2);color:#0a0714;border-color:var(--accent2);font-weight:600}
+  .readout{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--muted);white-space:pre-wrap;margin-top:10px;
+    background:#0b111b;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:38px}
+  .explain{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+  .explain h4{margin:0 0 6px;color:var(--accent)}
+  .explain p{margin:6px 0;color:#cdd7e1}
+  .explain .ref{color:var(--muted);font-size:12.5px;font-style:italic}
+  .toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted);cursor:pointer}
+  .toggle input{accent-color:var(--accent)}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  .chip{display:inline-block;background:#0b111b;border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:3px 4px 0 0;font-size:12px;color:var(--accent);cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+  .chip:hover{border-color:var(--accent)}
+  a{color:var(--accent)}
+  .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.srcgrid{grid-template-columns:1fr}}
+  .srcgrid .panel li{margin:4px 0;color:#cdd7e1;font-size:13.5px}
+  .foot{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Dimensio</b> — labo des dimensions</h1>
+  <span class="sub">visualiser objets &amp; matière de la 0D à la 4D · entrer ses propres formules</span>
+</header>
+
+<nav>
+  <button data-tab="dim" class="active">Dimensions</button>
+  <button data-tab="part">Particules &amp; formules</button>
+  <button data-tab="about">À propos &amp; sources</button>
+</nav>
+
+<main>
+  <!-- ========================= DIMENSIONS ========================= -->
+  <section class="view active" id="view-dim">
+    <div class="layout">
+      <div class="panel">
+        <h3>Réglages</h3>
+        <label class="field">Nombre de dimensions</label>
+        <div class="seg" id="dimSeg">
+          <button data-d="0">0D</button>
+          <button data-d="1">1D</button>
+          <button data-d="2">2D</button>
+          <button data-d="3" class="active">3D</button>
+          <button data-d="4">4D</button>
+        </div>
+
+        <div id="objWrap">
+          <label class="field">Objet</label>
+          <select id="objSel"></select>
+        </div>
+
+        <div id="sliceWrap" style="display:none">
+          <label class="field">Position de l'objet qui traverse (hauteur h)</label>
+          <div class="row"><input type="range" id="sliceH" min="-1.4" max="1.4" step="0.01" value="0"><span class="val" id="sliceHv">0.00</span></div>
+          <div class="hint">La coupe est ce qu'un habitant du monde inférieur perçoit.</div>
+        </div>
+
+        <div id="rot4Wrap" style="display:none">
+          <label class="field">Rotation dans le plan XW</label>
+          <div class="row"><input type="range" id="rXW" min="0" max="6.283" step="0.01" value="0"><span class="val" id="rXWv">0.00</span></div>
+          <label class="field">Rotation dans le plan YW</label>
+          <div class="row"><input type="range" id="rYW" min="0" max="6.283" step="0.01" value="0"><span class="val" id="rYWv">0.00</span></div>
+          <label class="field">Rotation dans le plan ZW</label>
+          <div class="row"><input type="range" id="rZW" min="0" max="6.283" step="0.01" value="0"><span class="val" id="rZWv">0.00</span></div>
+        </div>
+
+        <div id="blocWrap" style="display:none">
+          <label class="field">Vitesse de l'observateur v (fraction de c)</label>
+          <div class="row"><input type="range" id="obsV" min="-0.7" max="0.7" step="0.01" value="0.3"><span class="val" id="obsVv">0.30</span></div>
+          <div class="hint">Incline le plan du « présent » : deux événements simultanés pour un observateur ne le sont plus pour l'autre.</div>
+        </div>
+
+        <label class="toggle"><input type="checkbox" id="autoRot" checked> rotation automatique</label>
+        <label class="toggle"><input type="checkbox" id="showPerc"> afficher « vue de l'habitant »</label>
+
+        <div class="readout" id="dimReadout"></div>
+      </div>
+
+      <div>
+        <div class="stage"><canvas id="dimCanvas" height="520"></canvas></div>
+        <div class="explain" id="dimExplain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= PARTICULES ========================= -->
+  <section class="view" id="view-part">
+    <div class="layout">
+      <div class="panel">
+        <h3>Modèle</h3>
+        <select id="modelSel">
+          <option value="schrodinger">Paquet d'onde quantique 1D (Schrödinger)</option>
+          <option value="young">Fentes de Young (photon / électron)</option>
+          <option value="coulomb">Champ de Coulomb (charges)</option>
+          <option value="formula">Trajectoire par formule</option>
+        </select>
+
+        <div id="ctrl-schrodinger" class="mctrl">
+          <label class="field">Potentiel V(x)</label>
+          <input type="text" id="sPot" value="0.5*x^2">
+          <div>
+            <span class="chip" data-pot="0">libre : 0</span>
+            <span class="chip" data-pot="0.5*x^2">harmonique</span>
+            <span class="chip" data-pot="x<-2||x>2 ? 0 : 8">barrière</span>
+            <span class="chip" data-pot="abs(x)>5 ? 40 : 0">puits</span>
+          </div>
+          <label class="field">Impulsion initiale k₀</label>
+          <div class="row"><input type="range" id="sK" min="-6" max="6" step="0.1" value="3"><span class="val" id="sKv">3.0</span></div>
+          <label class="field">Largeur du paquet σ</label>
+          <div class="row"><input type="range" id="sSig" min="0.3" max="2.5" step="0.05" value="0.8"><span class="val" id="sSigv">0.80</span></div>
+          <label class="field">Position de départ x₀</label>
+          <div class="row"><input type="range" id="sX0" min="-8" max="0" step="0.1" value="-6"><span class="val" id="sX0v">-6.0</span></div>
+          <div class="seg"><button id="sPlay" class="active">▶ lancer</button><button id="sReset">↺ reset</button></div>
+          <div class="hint">Équation de Schrödinger dépendante du temps, résolue par split-step Fourier (ħ=m=1).</div>
+        </div>
+
+        <div id="ctrl-young" class="mctrl" style="display:none">
+          <label class="field">Longueur d'onde λ (nm)</label>
+          <div class="row"><input type="range" id="yLam" min="380" max="750" step="1" value="532"><span class="val" id="yLamv">532</span></div>
+          <label class="field">Écart entre fentes d (µm)</label>
+          <div class="row"><input type="range" id="yD" min="5" max="80" step="1" value="25"><span class="val" id="yDv">25</span></div>
+          <label class="field">Largeur d'une fente a (µm)</label>
+          <div class="row"><input type="range" id="yA" min="2" max="30" step="1" value="8"><span class="val" id="yAv">8</span></div>
+          <label class="field">Distance à l'écran D (cm)</label>
+          <div class="row"><input type="range" id="yDist" min="20" max="200" step="1" value="100"><span class="val" id="yDistv">100</span></div>
+        </div>
+
+        <div id="ctrl-coulomb" class="mctrl" style="display:none">
+          <div class="hint">Clique dans la scène pour poser une charge. Clic droit = charge négative.</div>
+          <label class="field">Intensité de la charge posée</label>
+          <div class="row"><input type="range" id="cQ" min="1" max="5" step="0.5" value="2"><span class="val" id="cQv">2.0</span></div>
+          <label class="toggle"><input type="checkbox" id="cLines" checked> lignes de champ</label>
+          <div class="seg"><button id="cClear">effacer les charges</button></div>
+        </div>
+
+        <div id="ctrl-formula" class="mctrl" style="display:none">
+          <label class="field">x(t)</label>
+          <input type="text" id="fx" value="cos(t)">
+          <label class="field">y(t)</label>
+          <input type="text" id="fy" value="sin(2*t)">
+          <label class="field">z(t) <span style="color:var(--muted)">(optionnel, active la 3D)</span></label>
+          <input type="text" id="fz" value="">
+          <div>
+            <span class="chip" data-f="cos(3*t)|sin(2*t)|">Lissajous</span>
+            <span class="chip" data-f="cos(t)*(1+0.5*cos(5*t))|sin(t)*(1+0.5*cos(5*t))|">rosace</span>
+            <span class="chip" data-f="cos(t)|sin(t)|t/6">hélice</span>
+          </div>
+          <label class="field">Dimension d'observation</label>
+          <div class="seg" id="fDimSeg">
+            <button data-fd="1">1D</button>
+            <button data-fd="2" class="active">2D</button>
+            <button data-fd="3">3D</button>
+          </div>
+          <div class="hint">La même trajectoire, projetée sur une droite, un plan ou l'espace : chaque dimension révèle plus de sens.</div>
+        </div>
+
+        <div class="readout" id="partReadout"></div>
+      </div>
+
+      <div>
+        <div class="stage"><canvas id="partCanvas" height="520"></canvas></div>
+        <div class="explain" id="partExplain"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= ABOUT ========================= -->
+  <section class="view" id="view-about">
+    <div class="panel" style="margin-bottom:16px">
+      <h3>L'idée</h3>
+      <p style="margin:6px 0;color:#cdd7e1">Un espace public et ouvert pour <b>voir</b> comment un même objet ou une même matière se comporte selon le nombre de dimensions, et pour <b>tester ses propres formules</b>. Chaque dimension en plus, c'est du sens en plus : un phénomène incompréhensible « à plat » devient évident d'un cran au-dessus.</p>
+      <p style="margin:6px 0;color:#cdd7e1">Code ouvert, sans dépendance lourde (canvas natif + <code>math.js</code>). Fait pour être forké, prolongé, et pour accueillir de nouveaux modèles de physique.</p>
+    </div>
+    <div class="srcgrid">
+      <div class="panel">
+        <h3>Géométrie &amp; perception</h3>
+        <ul>
+          <li>Euclide, <i>Les Éléments</i> (~300 av. J.-C.) — le point : « ce qui n'a aucune partie ».</li>
+          <li>E. A. Abbott, <i>Flatland</i> (1884).</li>
+          <li>A. Dewdney, <i>The Planiverse</i> (1984).</li>
+          <li>Problème de Molyneux — Locke, <i>Essai</i> (1694).</li>
+          <li>Held et al., <i>Nature</i> (2011) — les nouveaux voyants.</li>
+          <li>Kant, <i>Critique de la raison pure</i> (1781) — l'espace a priori.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>4D, temps &amp; univers bloc</h3>
+        <ul>
+          <li>Hypercube (tesseract) — Wikipédia.</li>
+          <li>Bouteille de Klein — Wikipédia.</li>
+          <li>Einstein, lettre (1955), <i>NYT</i> (1972) — passé/présent/futur, illusion.</li>
+          <li>J. Dolbeault (2018) — Einstein et l'univers bloc.</li>
+          <li>Relativité de la simultanéité · diagramme de Minkowski.</li>
+          <li>D. Louapre — théorie des cordes (Science étonnante).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="foot">Inspiré de la vidéo « Les dimensions expliquées par un stickman » (EGO). Les modèles physiques sont simplifiés à visée pédagogique — pas un outil de calcul de référence.</p>
+  </section>
+</main>
+<div class="foot">Dimensio · licence MIT · fait pour être prolongé</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Dimensio — moteur
+   - algèbre nD minimale, projection 4D→3D→2D
+   - module Dimensions (0D..4D)
+   - module Particules (Schrödinger split-step FFT, Young, Coulomb, formule)
+   ============================================================ */
+
+/* ---------- utilitaires canvas ---------- */
+function fitCanvas(cv){
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const w = cv.clientWidth, h = cv.getAttribute('height')*1;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+
+/* ---------- onglets ---------- */
+const tabs = document.querySelectorAll('nav button');
+const views = {dim:document.getElementById('view-dim'),part:document.getElementById('view-part'),about:document.getElementById('view-about')};
+let activeTab = 'dim';
+tabs.forEach(b=>b.onclick=()=>{
+  tabs.forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  Object.values(views).forEach(v=>v.classList.remove('active'));
+  activeTab = b.dataset.tab; views[activeTab].classList.add('active');
+  resizeAll();
+});
+
+/* ============================================================
+   MODULE DIMENSIONS
+   ============================================================ */
+const dimCanvas = document.getElementById('dimCanvas');
+let DIM = 3, DOBJ = 'sphere';
+let rXW=0,rYW=0,rZW=0, autoRot=true, showPerc=false, sliceH=0, spin=0;
+
+const OBJECTS = {
+  0:[{v:'point',t:'Point'}],
+  1:[{v:'segment',t:'Segment (habitant « Steve »)'}],
+  2:[{v:'slice',t:'Sphère qui traverse le plan'},{v:'square',t:'Carré'}],
+  3:[{v:'sphere',t:'Sphère'},{v:'cube',t:'Cube'},{v:'slice',t:'Sphère traversée par un plan'}],
+  4:[{v:'tesseract',t:'Tesseract (hypercube)'},{v:'klein',t:'Bouteille de Klein'},{v:'bloc',t:'Univers bloc (le temps comme 4ᵉ D)'}]
+};
+
+const EXPLAIN = {
+  0:{h:"0D — le point",p:["Rien n'a de <b>forme</b>. Au sens d'Euclide, un point est « ce qui n'a aucune partie » : sa taille est exactement nulle, donc il est <b>invisible</b>.","L'objet existe, mais il ne peut concevoir ni dehors ni pluralité — il est son propre monde."],r:"Euclide, Les Éléments."},
+  1:{h:"1D — la ligne",p:["Tout est ligne. L'objet n'a qu'une <b>longueur</b> et ne se déplace qu'en avant / arrière.","On ne voit d'une chose que son bout le plus proche : tout se ressemble. Un objet qui « fonce » n'est souvent qu'autre chose traversant la ligne."],r:"Flatland, Abbott (1884)."},
+  2:{h:"2D — le plan",p:["Une sphère qui traverse un plan n'y apparaît que comme une <b>coupe</b> : un point, un cercle qui grandit puis rétrécit, puis plus rien.","L'habitant du plan a toujours raison : il décrit honnêtement ce qu'il perçoit depuis où il est."],r:"The Planiverse, Dewdney (1984)."},
+  3:{h:"3D — notre monde",p:["Profondeur retrouvée. Mais l'image sur notre rétine est <b>2D</b> : le volume est <b>reconstruit</b> par le cerveau (deux yeux, ombres, perspective).","La 3ᵉ dimension est une compétence <b>acquise</b> dans les premiers mois de vie."],r:"Molyneux (Locke) · Held et al., Nature (2011)."},
+  4:{h:"4D — le tesseract",p:["Une 4ᵉ direction (W) à angle droit des trois autres à la fois. On ne peut pas la ressentir, seulement la <b>projeter</b> en 3D puis à l'écran.","Fais tourner l'objet dans les plans XW / YW / ZW : les « cubes » semblent se retourner l'un dans l'autre — c'est la projection qui déforme, pas l'objet."],r:"Kant (1781) · hypercube, bouteille de Klein."}
+};
+
+function refreshObjSel(){
+  const sel = document.getElementById('objSel');
+  sel.innerHTML='';
+  OBJECTS[DIM].forEach(o=>{const op=document.createElement('option');op.value=o.v;op.textContent=o.t;sel.appendChild(op);});
+  DOBJ = OBJECTS[DIM][0].v; sel.value=DOBJ;
+  document.getElementById('objWrap').style.display = DIM===0?'none':'';
+  updateDimUI();
+}
+document.getElementById('objSel').onchange=e=>{DOBJ=e.target.value;updateDimUI();};
+
+function updateDimUI(){
+  const isBloc = DIM===4 && DOBJ==='bloc';
+  document.getElementById('rot4Wrap').style.display = (DIM===4 && !isBloc) ? '' : 'none';
+  document.getElementById('blocWrap').style.display = isBloc ? '' : 'none';
+  const slicing = DOBJ==='slice';
+  document.getElementById('sliceWrap').style.display = slicing ? '' : 'none';
+  let ex = EXPLAIN[DIM];
+  if(isBloc) ex = {h:"4D — le temps (univers bloc)",
+    p:["Et si le temps était une 4ᵉ dimension ? Un film, c'est 24 <b>images fixes</b> par seconde. Empilées, elles forment un « bloc » : tous les instants existeraient déjà, du premier au dernier.",
+       "Le plan <b>« présent »</b> balaie le bloc. Change la vitesse de l'observateur : son présent s'<b>incline</b> — deux événements simultanés pour l'un ne le sont plus pour l'autre. L'écoulement du temps n'est peut-être qu'une illusion de parcours."],
+    r:"Einstein (1955) · diagramme de Minkowski · univers bloc (Dolbeault, 2018)."};
+  document.getElementById('dimExplain').innerHTML =
+    `<h4>${ex.h}</h4>${ex.p.map(p=>`<p>${p}</p>`).join('')}<p class="ref">Réf. — ${ex.r}</p>`;
+}
+
+document.getElementById('dimSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#dimSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); DIM=+b.dataset.d; refreshObjSel();
+});
+const bind=(id,fn)=>{const el=document.getElementById(id);el.addEventListener('input',()=>fn(el));};
+bind('rXW',el=>{rXW=+el.value;document.getElementById('rXWv').textContent=rXW.toFixed(2);});
+bind('rYW',el=>{rYW=+el.value;document.getElementById('rYWv').textContent=rYW.toFixed(2);});
+bind('rZW',el=>{rZW=+el.value;document.getElementById('rZWv').textContent=rZW.toFixed(2);});
+bind('sliceH',el=>{sliceH=+el.value;document.getElementById('sliceHv').textContent=sliceH.toFixed(2);});
+document.getElementById('autoRot').onchange=e=>autoRot=e.target.checked;
+document.getElementById('showPerc').onchange=e=>showPerc=e.target.checked;
+let obsV=0.3, blocNow=0;
+bind('obsV',el=>{obsV=+el.value;document.getElementById('obsVv').textContent=obsV.toFixed(2);});
+
+/* --- géométrie --- */
+function rotate(p, i, j, a){const c=Math.cos(a),s=Math.sin(a),pi=p[i],pj=p[j];p[i]=pi*c-pj*s;p[j]=pi*s+pj*c;}
+function tesseractGeom(){
+  const V=[],E=[];
+  for(let i=0;i<16;i++)V.push([ (i&1?1:-1),(i&2?1:-1),(i&4?1:-1),(i&8?1:-1) ]);
+  for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){let d=0;for(let k=0;k<4;k++)if(V[i][k]!==V[j][k])d++;if(d===1)E.push([i,j]);}
+  return {V,E,colorBy:3};
+}
+function cubeGeom(){
+  const V=[],E=[];
+  for(let i=0;i<8;i++)V.push([(i&1?1:-1),(i&2?1:-1),(i&4?1:-1),0]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){let d=0;for(let k=0;k<3;k++)if(V[i][k]!==V[j][k])d++;if(d===1)E.push([i,j]);}
+  return {V,E};
+}
+function sphereGeom(){
+  const V=[],E=[],la=9,lo=16;
+  for(let i=0;i<=la;i++){const th=Math.PI*i/la;for(let k=0;k<lo;k++){const ph=2*Math.PI*k/lo;
+    V.push([Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph),0]);}}
+  const idx=(i,k)=>i*lo+(k%lo);
+  for(let i=0;i<=la;i++)for(let k=0;k<lo;k++){if(i<la)E.push([idx(i,k),idx(i+1,k)]);E.push([idx(i,k),idx(i,k+1)]);}
+  return {V,E};
+}
+function kleinGeom(){
+  const V=[],E=[],NU=24,NV=12,R=2.2;
+  const idx=(i,k)=>i*NV+(k%NV);
+  for(let i=0;i<NU;i++){const u=2*Math.PI*i/NU;
+    for(let k=0;k<NV;k++){const v=2*Math.PI*k/NV;
+      const r=R+Math.cos(u/2)*Math.sin(v)-Math.sin(u/2)*Math.sin(2*v);
+      V.push([r*Math.cos(u)*0.5, (Math.sin(u/2)*Math.sin(v)+Math.cos(u/2)*Math.sin(2*v)), r*Math.sin(u)*0.5, 0]);}}
+  for(let i=0;i<NU;i++)for(let k=0;k<NV;k++){E.push([idx(i,k),idx((i+1)%NU,k)]);E.push([idx(i,k),idx(i,k+1)]);}
+  return {V,E};
+}
+
+function drawWire(ctx,w,h,geom,is4D){
+  const cx=w/2, cy=h/2, scale=Math.min(w,h)*0.30, d4=3.2, d3=5.5;
+  ctx.lineWidth=1;
+  for(const [a,b] of geom.E){
+    const pa=geom.V[a].slice(), pb=geom.V[b].slice();
+    for(const p of [pa,pb]){
+      rotate(p,0,2,spin*0.5); rotate(p,1,2,spin*0.32);
+      if(is4D){rotate(p,0,3,rXW);rotate(p,1,3,rYW);rotate(p,2,3,rZW);}
+    }
+    const P=[pa,pb].map(p=>{
+      let x=p[0],y=p[1],z=p[2];
+      if(is4D){const f=d4/(d4-p[3]);x*=f;y*=f;z*=f;}
+      const g=d3/(d3-z);
+      return {X:cx+x*scale*g, Y:cy-y*scale*g, w:p[3], g};
+    });
+    const wv=(P[0].w+P[1].w)/2;
+    const t=is4D?(wv+1)/2:0.5;
+    const col = is4D
+      ? `rgba(${Math.round(94+ t*100)},${Math.round(176- t*40)},255,${0.45+0.4*((P[0].g+P[1].g)/2-0.6)})`
+      : `rgba(94,176,255,${0.35+0.5*((P[0].g+P[1].g)/2-0.6)})`;
+    ctx.strokeStyle=col;
+    ctx.beginPath();ctx.moveTo(P[0].X,P[0].Y);ctx.lineTo(P[1].X,P[1].Y);ctx.stroke();
+  }
+}
+
+/* --- univers bloc : espace-temps empilé --- */
+function drawBlockUniverse(ctx,w,h){
+  if(autoRot) blocNow = 0.8*Math.sin(spin*0.6);
+  const scale=Math.min(w,h)*0.26, d3=6.0;
+  const ay = 0.7 + (autoRot? spin*0.12 : 0), ax = 0.42;
+  function proj(p){
+    let x=p[0],y=p[1],z=p[2];
+    let c=Math.cos(ay),s=Math.sin(ay); let nx=x*c - z*s; z=x*s+z*c; x=nx;
+    c=Math.cos(ax); let ny=y*c - z*s; z=y*s+z*c; y=ny;
+    const g=d3/(d3-z);
+    return {X:w/2+x*scale*g, Y:h/2-y*scale*g, g, z};
+  }
+  const line=(a,b,st,lw)=>{const A=proj(a),B=proj(b);ctx.strokeStyle=st;ctx.lineWidth=lw||1;ctx.beginPath();ctx.moveTo(A.X,A.Y);ctx.lineTo(B.X,B.Y);ctx.stroke();};
+  // frames empilées le long de l'axe temps (p[2])
+  const NF=9;
+  for(let k=0;k<NF;k++){
+    const t=-1+2*k/(NF-1);
+    const col=`rgba(94,176,255,${0.10+0.05*(k/NF)})`;
+    line([-1,-1,t],[1,-1,t],col);line([1,-1,t],[1,1,t],col);line([1,1,t],[-1,1,t],col);line([-1,1,t],[-1,-1,t],col);
+  }
+  // axe du temps
+  line([-1.15,-1.15,-1.1],[-1.15,-1.15,1.1],'rgba(139,152,165,.5)',1.5);
+  {const E=proj([-1.15,-1.15,1.1]);ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('temps →',E.X,E.Y-8);}
+  // deux lignes d'univers : un mobile, un immobile
+  const wl=[{xf:t=>0.6*t, yf:t=>0.5*Math.sin(2.5*t), col:'#9b8cff', label:'mobile'},
+            {xf:t=>-0.6,  yf:t=>0.0,                 col:'#54e39a', label:'immobile'}];
+  for(const L of wl){
+    ctx.strokeStyle=L.col;ctx.lineWidth=2.2;ctx.beginPath();
+    for(let i=0;i<=60;i++){const t=-1+2*i/60;const P=proj([L.xf(t),L.yf(t),t]);i?ctx.lineTo(P.X,P.Y):ctx.moveTo(P.X,P.Y);}
+    ctx.stroke();
+  }
+  // plan du présent (incliné par v) : t = blocNow + v*x
+  const c1=[-1,-1,blocNow-obsV], c2=[-1,1,blocNow-obsV], c3=[1,1,blocNow+obsV], c4=[1,-1,blocNow+obsV];
+  const P1=proj(c1),P2=proj(c2),P3=proj(c3),P4=proj(c4);
+  ctx.fillStyle='rgba(255,207,94,.14)';ctx.strokeStyle='rgba(255,207,94,.7)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(P1.X,P1.Y);ctx.lineTo(P2.X,P2.Y);ctx.lineTo(P3.X,P3.Y);ctx.lineTo(P4.X,P4.Y);ctx.closePath();ctx.fill();ctx.stroke();
+  {const M=proj([1,-1,blocNow+obsV]);ctx.fillStyle='#ffcf5e';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('présent',M.X+6,M.Y);}
+  // points « maintenant » de chaque ligne d'univers sur le plan incliné
+  const nows=[];
+  for(const L of wl){
+    // résoudre t = blocNow + v*xf(t)
+    let tstar;
+    if(L.label==='immobile'){tstar=blocNow+obsV*(-0.6);}
+    else {tstar=blocNow/(1-obsV*0.6);}
+    if(tstar>=-1&&tstar<=1){
+      const P=proj([L.xf(tstar),L.yf(tstar),tstar]);
+      ctx.fillStyle=L.col;ctx.beginPath();ctx.arc(P.X,P.Y,6,0,7);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(P.X,P.Y,6,0,7);ctx.stroke();
+      nows.push(tstar);
+    } else nows.push(NaN);
+  }
+  const gap=(isFinite(nows[0])&&isFinite(nows[1]))?Math.abs(nows[0]-nows[1]):0;
+  return `v = ${obsV.toFixed(2)} c · présent t ≈ ${blocNow.toFixed(2)} · décalage de simultanéité Δt ≈ ${gap.toFixed(2)}`;
+}
+
+function drawDim(){
+  const {ctx,w,h}=fitCanvas(dimCanvas);
+  ctx.clearRect(0,0,w,h);
+  if(autoRot) spin += 0.012;
+  if(DIM===4 && autoRot){rXW=(rXW+0.009)%(2*Math.PI);rYW=(rYW+0.006)%(2*Math.PI);
+    document.getElementById('rXW').value=rXW;document.getElementById('rYW').value=rYW;
+    document.getElementById('rXWv').textContent=rXW.toFixed(2);document.getElementById('rYWv').textContent=rYW.toFixed(2);}
+  let read='';
+
+  if(DIM===0){
+    ctx.fillStyle='#6a7686';ctx.textAlign='center';ctx.font='14px sans-serif';
+    ctx.fillText("Taille exactement nulle → rien à afficher.",w/2,h/2-10);
+    ctx.fillText("L'objet existe pourtant.",w/2,h/2+12);
+    read='dim = 0 · taille = 0 · visible = non';
+  }
+  else if(DIM===1){
+    const y=h/2, obj=(sliceH)*0.0+Math.sin(spin)*0; // steve segment
+    ctx.strokeStyle='#2b3647';ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(w-40,y);ctx.stroke();
+    // "Steve"
+    ctx.strokeStyle='#54e39a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*0.38,y);ctx.lineTo(w*0.5,y);ctx.stroke();
+    // an object (circle in the embedding 2D) crossing the line
+    const ox=w*0.5+Math.cos(spin)*w*0.28, oy=y-80, r=46;
+    ctx.strokeStyle='rgba(155,140,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox,oy,r,0,7);ctx.stroke();
+    // intersection with the line (what 1D sees)
+    const dx=Math.abs(ox-(w*0.5+Math.cos(spin)*w*0.28)); // 0 by construction; show nearest point
+    ctx.fillStyle='#ff6b9d';ctx.beginPath();ctx.arc(ox,y,5,0,7);ctx.fill();
+    ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='left';
+    ctx.fillText("vue 2D (hors du monde)",50,40);ctx.fillText("ce que « Steve » perçoit sur sa ligne →",w*0.33,y+28);
+    read='dim = 1 · déplacements : avant / arrière · perçu : un point';
+  }
+  else if(DIM===2 && DOBJ==='slice'){
+    // 3D context (sphere + plane) left, 2D cross-section right
+    const cx=w/2, cy=h/2;
+    ctx.strokeStyle='#2b3647';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(40,cy);ctx.lineTo(w-40,cy);ctx.stroke();
+    const R=120, h3=sliceH*R;
+    // sphere outline (projected)
+    ctx.strokeStyle='rgba(94,176,255,.35)';ctx.beginPath();ctx.arc(cx,cy-h3,R,0,7);ctx.stroke();
+    // cross section radius
+    const rr=Math.sqrt(Math.max(0,R*R-h3*h3));
+    ctx.strokeStyle='#ff6b9d';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-rr,cy);ctx.lineTo(cx+rr,cy);ctx.stroke();
+    ctx.fillStyle='#ff6b9d';ctx.beginPath();ctx.arc(cx-rr,cy,3,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx+rr,cy,3,0,7);ctx.fill();
+    ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='center';
+    ctx.fillText("sphère (vue 3D)",cx,cy-h3-R-12);
+    ctx.fillText("coupe perçue en 2D : un segment / cercle de rayon "+(rr/R).toFixed(2),cx,cy+30);
+    read=`dim = 2 · h = ${sliceH.toFixed(2)} · rayon de coupe = ${(rr/R).toFixed(3)}`;
+  }
+  else if(DIM===4 && DOBJ==='bloc'){
+    read = drawBlockUniverse(ctx,w,h);
+  }
+  else {
+    let geom;
+    if(DOBJ==='tesseract')geom=tesseractGeom();
+    else if(DOBJ==='klein')geom=kleinGeom();
+    else if(DOBJ==='cube')geom=cubeGeom();
+    else if(DOBJ==='square')geom={V:[[-1,-1,0,0],[1,-1,0,0],[1,1,0,0],[-1,1,0,0]],E:[[0,1],[1,2],[2,3],[3,0]]};
+    else if(DOBJ==='segment')geom={V:[[-1,0,0,0],[1,0,0,0]],E:[[0,1]]};
+    else if(DOBJ==='slice'){ // 3D sphere traversed by a plane
+      geom=sphereGeom();
+    }
+    else geom=sphereGeom();
+    drawWire(ctx,w,h,geom,DIM===4);
+    if(DOBJ==='slice'&&DIM===3){
+      const cx=w/2,cy=h/2,scale=Math.min(w,h)*0.30,d3=5.5;
+      const z=0, g=d3/(d3-z);
+      const yy=cy - (sliceH)*scale*g;
+      ctx.strokeStyle='rgba(255,107,157,.6)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(cx-scale*1.3,yy);ctx.lineTo(cx+scale*1.3,yy);ctx.stroke();
+      ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText("plan de coupe",cx-scale*1.3,yy-6);
+    }
+    read = DIM===4
+      ? `dim = 4 · XW=${rXW.toFixed(2)} YW=${rYW.toFixed(2)} ZW=${rZW.toFixed(2)} · 16 sommets, 32 arêtes`
+      : `dim = 3 · objet = ${DOBJ}`;
+  }
+  document.getElementById('dimReadout').textContent=read;
+}
+
+/* ============================================================
+   MODULE PARTICULES
+   ============================================================ */
+const partCanvas=document.getElementById('partCanvas');
+let MODEL='schrodinger';
+document.getElementById('modelSel').onchange=e=>{
+  MODEL=e.target.value;
+  document.querySelectorAll('.mctrl').forEach(d=>d.style.display='none');
+  document.getElementById('ctrl-'+MODEL).style.display='';
+  schReset();
+  setPartExplain();
+};
+function setPartExplain(){
+  const map={
+    schrodinger:["Paquet d'onde quantique","On résout l'équation de Schrödinger dépendante du temps. La courbe pleine est la densité de probabilité |ψ|², la fine est la partie réelle de ψ, la zone grise le potentiel V(x). Essaie la barrière pour voir l'effet tunnel.","Schrödinger · split-step Fourier (ħ=m=1)."],
+    young:["Fentes de Young","Figure d'interférence de deux fentes : enveloppe de diffraction (une fente) × franges (deux fentes). Un photon ou un électron seul passe « par les deux » — l'intensité est une probabilité.","I(θ) = sinc²(πa·sinθ/λ) · cos²(πd·sinθ/λ)."],
+    coulomb:["Champ de Coulomb","Pose des charges (clic = +, clic droit = −). Le champ en 1/r² est tracé par ses lignes de champ et un fond de potentiel.","E = kΣ qᵢ r̂ / rᵢ²."],
+    formula:["Trajectoire par formule","Tape x(t), y(t), z(t). La courbe est tracée dans la dimension d'observation choisie — change-la pour voir la même trajectoire « aplatie » sur une droite ou un plan.","math.js · projection nD."]
+  };
+  const m=map[MODEL];
+  document.getElementById('partExplain').innerHTML=`<h4>${m[0]}</h4><p>${m[1]}</p><p class="ref">${m[2]}</p>`;
+}
+
+/* ---- FFT radix-2 (complexe, tableaux séparés) ---- */
+function fft(re,im,inv){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;
+    if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=(inv?2:-2)*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){let cwr=1,cwi=0;
+      for(let k=0;k<len/2;k++){
+        const ur=re[i+k],ui=im[i+k];
+        const vr=re[i+k+len/2]*cwr-im[i+k+len/2]*cwi;
+        const vi=re[i+k+len/2]*cwi+im[i+k+len/2]*cwr;
+        re[i+k]=ur+vr;im[i+k]=ui+vi;re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;
+        const ncwr=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=ncwr;
+      }}}
+  if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}
+}
+
+/* ---- Schrödinger split-step ---- */
+const N=512, L=24, dx=L/N, dt=0.004;
+let psiR=new Float64Array(N), psiI=new Float64Array(N), Vx=new Float64Array(N);
+let kx=new Float64Array(N), running=true, sVfn=null, tsim=0;
+for(let j=0;j<N;j++){const k=(j<N/2?j:j-N)*2*Math.PI/L;kx[j]=k;}
+function xAt(j){return -L/2+j*dx;}
+function compilePot(){
+  try{const node=math.compile(document.getElementById('sPot').value);
+    for(let j=0;j<N;j++){const v=node.evaluate({x:xAt(j)});Vx[j]=isFinite(v)?v:0;}
+    document.getElementById('sPot').style.borderColor='#1f2836';}
+  catch(e){document.getElementById('sPot').style.borderColor='#ff6b9d';}
+}
+function schReset(){
+  if(MODEL!=='schrodinger')return;
+  const k0=+document.getElementById('sK').value, sig=+document.getElementById('sSig').value, x0=+document.getElementById('sX0').value;
+  compilePot(); tsim=0;
+  let norm=0;
+  for(let j=0;j<N;j++){const x=xAt(j);const g=Math.exp(-((x-x0)*(x-x0))/(2*sig*sig));
+    psiR[j]=g*Math.cos(k0*x);psiI[j]=g*Math.sin(k0*x);norm+=g*g*dx;}
+  const s=1/Math.sqrt(norm);for(let j=0;j<N;j++){psiR[j]*=s;psiI[j]*=s;}
+}
+function schStep(){
+  for(let s=0;s<3;s++){
+    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/2,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    fft(psiR,psiI,false);
+    for(let j=0;j<N;j++){const ph=-kx[j]*kx[j]/2*dt,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    fft(psiR,psiI,true);
+    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/2,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    tsim+=dt;
+  }
+}
+['sK','sSig','sX0'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{
+  document.getElementById(id+'v').textContent=(+e.target.value).toFixed(id==='sSig'?2:1);schReset();}));
+document.getElementById('sPot').addEventListener('input',()=>{compilePot();});
+document.querySelectorAll('[data-pot]').forEach(c=>c.onclick=()=>{document.getElementById('sPot').value=c.dataset.pot;compilePot();schReset();});
+document.getElementById('sPlay').onclick=function(){running=!running;this.textContent=running?'⏸ pause':'▶ lancer';};
+document.getElementById('sReset').onclick=schReset;
+
+function drawSchrodinger(ctx,w,h){
+  if(running)schStep();
+  ctx.clearRect(0,0,w,h);
+  const pad=30, x0=pad, x1=w-pad, y0=h-pad, baseY=h*0.62;
+  // potential
+  let vmax=0.1;for(let j=0;j<N;j++)vmax=Math.max(vmax,Math.min(Vx[j],20));
+  ctx.fillStyle='rgba(139,152,165,.12)';ctx.beginPath();ctx.moveTo(x0,baseY);
+  for(let j=0;j<N;j++){const X=x0+(x1-x0)*j/(N-1);const V=Math.min(Vx[j],20);ctx.lineTo(X,baseY-(V/vmax)*(baseY-pad)*0.8);}
+  ctx.lineTo(x1,baseY);ctx.closePath();ctx.fill();
+  // |psi|^2
+  let pmax=1e-6;const dens=new Float64Array(N);for(let j=0;j<N;j++){dens[j]=psiR[j]*psiR[j]+psiI[j]*psiI[j];pmax=Math.max(pmax,dens[j]);}
+  ctx.lineWidth=2;ctx.strokeStyle='#5eb0ff';ctx.beginPath();
+  for(let j=0;j<N;j++){const X=x0+(x1-x0)*j/(N-1);const Y=baseY-(dens[j]/pmax)*(baseY-pad)*0.9;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  ctx.stroke();
+  ctx.fillStyle='rgba(94,176,255,.18)';ctx.lineTo(x1,baseY);ctx.lineTo(x0,baseY);ctx.closePath();ctx.fill();
+  // Re(psi)
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(255,209,102,.6)';ctx.beginPath();
+  let rmax=1e-6;for(let j=0;j<N;j++)rmax=Math.max(rmax,Math.abs(psiR[j]));
+  for(let j=0;j<N;j++){const X=x0+(x1-x0)*j/(N-1);const Y=baseY+ (psiR[j]/rmax)*40 - 0;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
+  ctx.stroke();
+  ctx.strokeStyle='#2b3647';ctx.beginPath();ctx.moveTo(x0,baseY);ctx.lineTo(x1,baseY);ctx.stroke();
+  // norm check
+  let norm=0,xmean=0;for(let j=0;j<N;j++){norm+=dens[j]*dx;xmean+=xAt(j)*dens[j]*dx;}
+  document.getElementById('partReadout').textContent=`t = ${tsim.toFixed(2)} · ⟨x⟩ = ${xmean.toFixed(2)} · ∫|ψ|²dx = ${norm.toFixed(3)} (≈1 = conservé)`;
+  ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='left';
+  ctx.fillText('|ψ|²',x0+4,pad+4);ctx.fillStyle='rgba(255,209,102,.8)';ctx.fillText('Re(ψ)',x0+44,pad+4);ctx.fillStyle='rgba(139,152,165,.7)';ctx.fillText('V(x)',x0+100,pad+4);
+}
+
+/* ---- Young ---- */
+function drawYoung(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  const lam=(+document.getElementById('yLam').value)*1e-9;
+  const d=(+document.getElementById('yD').value)*1e-6;
+  const a=(+document.getElementById('yA').value)*1e-6;
+  const D=(+document.getElementById('yDist').value)*1e-2;
+  ['yLam','yD','yA','yDist'].forEach(id=>document.getElementById(id+'v').textContent=document.getElementById(id).value);
+  const nm=+document.getElementById('yLam').value;
+  const rgb = wavelengthRGB(nm);
+  const W=h*0; const screenW=0.05; // 5 cm screen half-span mapping
+  const px=w, cy=h*0.5;
+  const img=ctx.createImageData(px,1);
+  const vals=new Float64Array(px);let mx=0;
+  for(let i=0;i<px;i++){
+    const y=((i/px)-0.5)*0.06; // ±3cm
+    const theta=Math.atan2(y,D), s=Math.sin(theta);
+    const beta=Math.PI*a*s/lam, gamma=Math.PI*d*s/lam;
+    const sinc=beta===0?1:Math.sin(beta)/beta;
+    const I=sinc*sinc*Math.cos(gamma)*Math.cos(gamma);
+    vals[i]=I;mx=Math.max(mx,I);
+  }
+  // band of the pattern
+  const bandTop=h*0.18, bandH=h*0.5;
+  for(let i=0;i<px;i++){const I=vals[i]/mx;
+    ctx.fillStyle=`rgb(${Math.round(rgb[0]*I)},${Math.round(rgb[1]*I)},${Math.round(rgb[2]*I)})`;
+    ctx.fillRect(i,bandTop,1,bandH);}
+  // intensity curve
+  ctx.strokeStyle='#e6edf3';ctx.lineWidth=1.5;ctx.beginPath();
+  for(let i=0;i<px;i++){const Y=h-20-(vals[i]/mx)*(h*0.22);i?ctx.lineTo(i,Y):ctx.moveTo(i,Y);}
+  ctx.stroke();
+  ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='center';
+  ctx.fillText('figure d\u2019interf\u00e9rence sur l\u2019\u00e9cran',w/2,bandTop-8);
+  ctx.fillText('intensit\u00e9 I(y)',w/2,h-4);
+  const fringe=lam*D/d*1000;
+  document.getElementById('partReadout').textContent=`λ=${nm}nm · interfrange ≈ ${fringe.toFixed(2)} mm`;
+}
+function wavelengthRGB(nm){
+  let r=0,g=0,b=0;
+  if(nm<440){r=-(nm-440)/60;b=1;}
+  else if(nm<490){g=(nm-440)/50;b=1;}
+  else if(nm<510){g=1;b=-(nm-510)/20;}
+  else if(nm<580){r=(nm-510)/70;g=1;}
+  else if(nm<645){r=1;g=-(nm-645)/65;}
+  else{r=1;}
+  return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+}
+
+/* ---- Coulomb ---- */
+let charges=[];
+document.getElementById('cClear').onclick=()=>charges=[];
+partCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+partCanvas.addEventListener('pointerdown',e=>{
+  if(MODEL!=='coulomb')return;
+  const r=partCanvas.getBoundingClientRect();
+  const q=(+document.getElementById('cQ').value)*(e.button===2?-1:1);
+  charges.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,q});
+});
+function drawCoulomb(ctx,w,h){
+  document.getElementById('cQv').textContent=(+document.getElementById('cQ').value).toFixed(1);
+  const step=10;
+  const img=ctx.createImageData(w,h);
+  for(let py=0;py<h;py+=1)for(let px=0;px<w;px+=1){
+    let pot=0;
+    for(const c of charges){const dx=px/w-c.x,dy=py/h-c.y;const r=Math.sqrt(dx*dx+dy*dy)+0.004;pot+=c.q/r*0.02;}
+    const t=Math.max(-1,Math.min(1,pot));
+    const idx=(py*w+px)*4;
+    if(t>=0){img.data[idx]=30+t*200;img.data[idx+1]=40;img.data[idx+2]=70;}
+    else{img.data[idx]=30;img.data[idx+1]=50-t*20;img.data[idx+2]=70-t*180;}
+    img.data[idx+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  if(document.getElementById('cLines').checked){
+    ctx.strokeStyle='rgba(230,237,243,.5)';ctx.lineWidth=1;
+    for(const c of charges){if(c.q<=0)continue;const nl=12;
+      for(let a=0;a<nl;a++){let x=c.x,y=c.y;const ang=2*Math.PI*a/nl;x+=Math.cos(ang)*0.01;y+=Math.sin(ang)*0.01;
+        ctx.beginPath();ctx.moveTo(x*w,y*h);
+        for(let s=0;s<220;s++){let ex=0,ey=0;
+          for(const q of charges){const dx=x-q.x,dy=y-q.y;const r2=dx*dx+dy*dy+1e-4;const e=q.q/(r2*Math.sqrt(r2));ex+=e*dx;ey+=e*dy;}
+          const m=Math.hypot(ex,ey)+1e-9;x+=ex/m*0.004;y+=ey/m*0.004;
+          if(x<0||x>1||y<0||y>1)break;ctx.lineTo(x*w,y*h);}
+        ctx.stroke();}}
+  }
+  for(const c of charges){ctx.fillStyle=c.q>0?'#ff6b9d':'#5eb0ff';ctx.beginPath();ctx.arc(c.x*w,c.y*h,7,0,7);ctx.fill();
+    ctx.fillStyle='#06101d';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(c.q>0?'+':'−',c.x*w,c.y*h+4);}
+  if(!charges.length){ctx.fillStyle='#6a7686';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('Clique pour poser une charge (+). Clic droit = charge −.',w/2,h/2);}
+  document.getElementById('partReadout').textContent=`${charges.length} charge(s) · champ en 1/r²`;
+}
+
+/* ---- Formule ---- */
+let FDIM=2, fT=0, fPts=[], fx=null,fy=null,fz=null;
+document.getElementById('fDimSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#fDimSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');FDIM=+b.dataset.fd;fPts=[];});
+function compileFormula(){
+  try{fx=math.compile(document.getElementById('fx').value);document.getElementById('fx').style.borderColor='#1f2836';}catch(e){fx=null;document.getElementById('fx').style.borderColor='#ff6b9d';}
+  try{fy=math.compile(document.getElementById('fy').value);document.getElementById('fy').style.borderColor='#1f2836';}catch(e){fy=null;document.getElementById('fy').style.borderColor='#ff6b9d';}
+  const zv=document.getElementById('fz').value.trim();
+  if(zv){try{fz=math.compile(zv);document.getElementById('fz').style.borderColor='#1f2836';}catch(e){fz=null;document.getElementById('fz').style.borderColor='#ff6b9d';}}else fz=null;
+}
+['fx','fy','fz'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{compileFormula();fPts=[];}));
+document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{const p=c.dataset.f.split('|');
+  document.getElementById('fx').value=p[0];document.getElementById('fy').value=p[1];document.getElementById('fz').value=p[2]||'';compileFormula();fPts=[];});
+function drawFormula(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  if(!fx||!fy){ctx.fillStyle='#ff6b9d';ctx.textAlign='center';ctx.fillText('Formule invalide.',w/2,h/2);return;}
+  fT+=0.02;
+  try{
+    const sc={t:fT};
+    let x=fx.evaluate(sc),y=fy.evaluate(sc),z=fz?fz.evaluate(sc):0;
+    fPts.push([x,y,z]);if(fPts.length>700)fPts.shift();
+  }catch(e){}
+  const cx=w/2,cy=h/2,scale=Math.min(w,h)*0.3;
+  ctx.strokeStyle='#2b3647';ctx.lineWidth=1;
+  if(FDIM===1){ctx.beginPath();ctx.moveTo(40,cy);ctx.lineTo(w-40,cy);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(cx,40);ctx.lineTo(cx,h-40);ctx.moveTo(40,cy);ctx.lineTo(w-40,cy);ctx.stroke();}
+  ctx.lineWidth=2;ctx.beginPath();
+  fPts.forEach((p,i)=>{
+    let X,Y;
+    if(FDIM===1){X=cx+p[0]*scale;Y=cy;}
+    else if(FDIM===2){X=cx+p[0]*scale;Y=cy-p[1]*scale;}
+    else{let pp=p.slice();rotate(pp,0,2,fT*0.3);rotate(pp,1,2,fT*0.18);const d=4.5,g=d/(d-pp[2]);X=cx+pp[0]*scale*g;Y=cy-pp[1]*scale*g;}
+    const al=i/fPts.length;ctx.strokeStyle=`rgba(155,140,255,${0.15+0.85*al})`;
+    if(i){ctx.lineTo(X,Y);ctx.stroke();ctx.beginPath();ctx.moveTo(X,Y);}else ctx.moveTo(X,Y);
+  });
+  // head
+  if(fPts.length){const p=fPts[fPts.length-1];let X,Y;
+    if(FDIM===1){X=cx+p[0]*scale;Y=cy;}else if(FDIM===2){X=cx+p[0]*scale;Y=cy-p[1]*scale;}
+    else{let pp=p.slice();rotate(pp,0,2,fT*0.3);rotate(pp,1,2,fT*0.18);const d=4.5,g=d/(d-pp[2]);X=cx+pp[0]*scale*g;Y=cy-pp[1]*scale*g;}
+    ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(X,Y,5,0,7);ctx.fill();}
+  document.getElementById('partReadout').textContent=`vue ${FDIM}D · t = ${fT.toFixed(1)} · ${fPts.length} points`;
+}
+
+function drawPart(){
+  const {ctx,w,h}=fitCanvas(partCanvas);
+  if(MODEL==='schrodinger')drawSchrodinger(ctx,w,h);
+  else if(MODEL==='young')drawYoung(ctx,w,h);
+  else if(MODEL==='coulomb')drawCoulomb(ctx,w,h);
+  else drawFormula(ctx,w,h);
+}
+
+/* ============================================================
+   boucle & init
+   ============================================================ */
+function resizeAll(){/* canvases resize on draw via fitCanvas */}
+function loop(){
+  if(activeTab==='dim')drawDim();
+  else if(activeTab==='part')drawPart();
+  requestAnimationFrame(loop);
+}
+refreshObjSel();
+compilePot();schReset();compileFormula();setPartExplain();
+window.addEventListener('resize',resizeAll);
+loop();
+</script>
+</body>
+</html>
