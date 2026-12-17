@@ -123,6 +123,7 @@
           <label class="field">Vitesse de l'observateur v (fraction de c)</label>
           <div class="row"><input type="range" id="obsV" min="-0.7" max="0.7" step="0.01" value="0.3"><span class="val" id="obsVv">0.30</span></div>
           <div class="hint">Incline le plan du « présent » : deux événements simultanés pour un observateur ne le sont plus pour l'autre.</div>
+          <label class="toggle"><input type="checkbox" id="lightCone"> cône de lumière (causalité)</label>
         </div>
 
         <label class="toggle"><input type="checkbox" id="autoRot" checked> rotation automatique</label>
@@ -345,8 +346,9 @@ bind('rZW',el=>{rZW=+el.value;document.getElementById('rZWv').textContent=rZW.to
 bind('sliceH',el=>{sliceH=+el.value;document.getElementById('sliceHv').textContent=sliceH.toFixed(2);});
 document.getElementById('autoRot').onchange=e=>autoRot=e.target.checked;
 document.getElementById('showPerc').onchange=e=>showPerc=e.target.checked;
-let obsV=0.3, blocNow=0;
+let obsV=0.3, blocNow=0, lightCone=false;
 bind('obsV',el=>{obsV=+el.value;document.getElementById('obsVv').textContent=obsV.toFixed(2);});
+document.getElementById('lightCone').onchange=e=>lightCone=e.target.checked;
 
 /* --- géométrie --- */
 function rotate(p, i, j, a){const c=Math.cos(a),s=Math.sin(a),pi=p[i],pj=p[j];p[i]=pi*c-pj*s;p[j]=pi*s+pj*c;}
@@ -456,6 +458,23 @@ function drawBlockUniverse(ctx,w,h){
       ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(P.X,P.Y,6,0,7);ctx.stroke();
       nows.push(tstar);
     } else nows.push(NaN);
+  }
+  if(lightCone){
+    const tc=blocNow/(1-obsV*0.6);
+    if(tc>=-1&&tc<=1){
+      const cx0=0.6*tc, cy0=0.5*Math.sin(2.5*tc), ap=proj([cx0,cy0,tc]);
+      const dF=Math.min(0.6,1-tc), dP=Math.min(0.6,tc+1);
+      const ring=(t,r,col)=>{ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<=28;i++){const a=2*Math.PI*i/28;const P=proj([cx0+r*Math.cos(a),cy0+r*Math.sin(a),t]);i?ctx.lineTo(P.X,P.Y):ctx.moveTo(P.X,P.Y);}ctx.stroke();};
+      ring(tc+dF,dF,'rgba(255,209,102,.75)');
+      ring(tc-dP,dP,'rgba(255,107,157,.6)');
+      for(let i=0;i<8;i++){const a=2*Math.PI*i/8;
+        const F=proj([cx0+dF*Math.cos(a),cy0+dF*Math.sin(a),tc+dF]);
+        const Pp=proj([cx0+dP*Math.cos(a),cy0+dP*Math.sin(a),tc-dP]);
+        ctx.strokeStyle='rgba(255,209,102,.3)';ctx.beginPath();ctx.moveTo(ap.X,ap.Y);ctx.lineTo(F.X,F.Y);ctx.stroke();
+        ctx.strokeStyle='rgba(255,107,157,.25)';ctx.beginPath();ctx.moveTo(ap.X,ap.Y);ctx.lineTo(Pp.X,Pp.Y);ctx.stroke();
+      }
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ap.X,ap.Y,3,0,7);ctx.fill();
+    }
   }
   const gap=(isFinite(nows[0])&&isFinite(nows[1]))?Math.abs(nows[0]-nows[1]):0;
   return `v = ${obsV.toFixed(2)} c · présent t ≈ ${blocNow.toFixed(2)} · décalage de simultanéité Δt ≈ ${gap.toFixed(2)}`;
