@@ -133,7 +133,7 @@
       </div>
 
       <div>
-        <div class="stage"><canvas id="dimCanvas" height="520"></canvas></div>
+        <div class="stage"><canvas id="dimCanvas" data-h="520"></canvas></div>
         <div class="explain" id="dimExplain"></div>
       </div>
     </div>
@@ -214,7 +214,7 @@
       </div>
 
       <div>
-        <div class="stage"><canvas id="partCanvas" height="520"></canvas></div>
+        <div class="stage"><canvas id="partCanvas" data-h="520"></canvas></div>
         <div class="explain" id="partExplain"></div>
       </div>
     </div>
@@ -268,7 +268,7 @@
 /* ---------- utilitaires canvas ---------- */
 function fitCanvas(cv){
   const dpr = Math.min(window.devicePixelRatio||1, 2);
-  const w = cv.clientWidth, h = cv.getAttribute('height')*1;
+  const w = cv.clientWidth, h = +cv.dataset.h || 520;
   cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
