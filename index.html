@@ -97,6 +97,7 @@
           <button data-d="2">2D</button>
           <button data-d="3" class="active">3D</button>
           <button data-d="4">4D</button>
+          <button data-d="9">nD</button>
         </div>
 
         <div id="objWrap">
@@ -124,6 +125,12 @@
           <div class="row"><input type="range" id="obsV" min="-0.7" max="0.7" step="0.01" value="0.3"><span class="val" id="obsVv">0.30</span></div>
           <div class="hint">Incline le plan du « présent » : deux événements simultanés pour un observateur ne le sont plus pour l'autre.</div>
           <label class="toggle"><input type="checkbox" id="lightCone"> cône de lumière (causalité)</label>
+        </div>
+
+        <div id="nWrap" style="display:none">
+          <label class="field">Dimensions spatiales N</label>
+          <div class="row"><input type="range" id="nDim" min="5" max="9" step="1" value="9"><span class="val" id="nDimv">9</span></div>
+          <div class="hint">Hypercube en N dimensions, projeté de proche en proche jusqu'à l'écran. Le temps anime la rotation — la dimension de plus.</div>
         </div>
 
         <label class="toggle"><input type="checkbox" id="autoRot" checked> rotation automatique</label>
@@ -306,10 +313,12 @@ const EXPLAIN = {
   1:{h:"1D — la ligne",p:["Tout est ligne. L'objet n'a qu'une <b>longueur</b> et ne se déplace qu'en avant / arrière.","On ne voit d'une chose que son bout le plus proche : tout se ressemble. Un objet qui « fonce » n'est souvent qu'autre chose traversant la ligne."],r:"Flatland, Abbott (1884)."},
   2:{h:"2D — le plan",p:["Une sphère qui traverse un plan n'y apparaît que comme une <b>coupe</b> : un point, un cercle qui grandit puis rétrécit, puis plus rien.","L'habitant du plan a toujours raison : il décrit honnêtement ce qu'il perçoit depuis où il est."],r:"The Planiverse, Dewdney (1984)."},
   3:{h:"3D — notre monde",p:["Profondeur retrouvée. Mais l'image sur notre rétine est <b>2D</b> : le volume est <b>reconstruit</b> par le cerveau (deux yeux, ombres, perspective).","La 3ᵉ dimension est une compétence <b>acquise</b> dans les premiers mois de vie."],r:"Molyneux (Locke) · Held et al., Nature (2011)."},
-  4:{h:"4D — le tesseract",p:["Une 4ᵉ direction (W) à angle droit des trois autres à la fois. On ne peut pas la ressentir, seulement la <b>projeter</b> en 3D puis à l'écran.","Fais tourner l'objet dans les plans XW / YW / ZW : les « cubes » semblent se retourner l'un dans l'autre — c'est la projection qui déforme, pas l'objet."],r:"Kant (1781) · hypercube, bouteille de Klein."}
+  4:{h:"4D — le tesseract",p:["Une 4ᵉ direction (W) à angle droit des trois autres à la fois. On ne peut pas la ressentir, seulement la <b>projeter</b> en 3D puis à l'écran.","Fais tourner l'objet dans les plans XW / YW / ZW : les « cubes » semblent se retourner l'un dans l'autre — c'est la projection qui déforme, pas l'objet."],r:"Kant (1781) · hypercube, bouteille de Klein."},
+  9:{h:"5–9D — vers la théorie des cordes",p:["On ne peut pas <i>voir</i> un objet à 9 dimensions : voici un hypercube à N dimensions spatiales, projeté de proche en proche jusqu'à l'écran (N → … → 3 → 2). Le <b>temps</b> anime la rotation — la dimension de plus.","La théorie des cordes propose justement un univers à <b>10 dimensions</b> (9 d'espace + le temps), les dimensions supplémentaires étant « enroulées » trop petites pour être perçues."],r:"Théorie des cordes — D. Louapre (Science étonnante)."}
 };
 
 function refreshObjSel(){
+  if(!OBJECTS[DIM]){DOBJ='hypercube';document.getElementById('objWrap').style.display='none';updateDimUI();return;}
   const sel = document.getElementById('objSel');
   sel.innerHTML='';
   OBJECTS[DIM].forEach(o=>{const op=document.createElement('option');op.value=o.v;op.textContent=o.t;sel.appendChild(op);});
@@ -320,10 +329,12 @@ function refreshObjSel(){
 document.getElementById('objSel').onchange=e=>{DOBJ=e.target.value;updateDimUI();};
 
 function updateDimUI(){
-  const isBloc = DIM===4 && DOBJ==='bloc';
+  const isBloc = DIM===4 && DOBJ==='bloc', isHyper = DIM===9;
   document.getElementById('rot4Wrap').style.display = (DIM===4 && !isBloc) ? '' : 'none';
   document.getElementById('blocWrap').style.display = isBloc ? '' : 'none';
-  const slicing = DOBJ==='slice';
+  document.getElementById('nWrap').style.display = isHyper ? '' : 'none';
+  document.getElementById('objWrap').style.display = (DIM===0||isHyper) ? 'none' : '';
+  const slicing = DOBJ==='slice' && !isHyper;
   document.getElementById('sliceWrap').style.display = slicing ? '' : 'none';
   let ex = EXPLAIN[DIM];
   if(isBloc) ex = {h:"4D — le temps (univers bloc)",
@@ -346,9 +357,10 @@ bind('rZW',el=>{rZW=+el.value;document.getElementById('rZWv').textContent=rZW.to
 bind('sliceH',el=>{sliceH=+el.value;document.getElementById('sliceHv').textContent=sliceH.toFixed(2);});
 document.getElementById('autoRot').onchange=e=>autoRot=e.target.checked;
 document.getElementById('showPerc').onchange=e=>showPerc=e.target.checked;
-let obsV=0.3, blocNow=0, lightCone=false;
+let obsV=0.3, blocNow=0, lightCone=false, NH=9;
 bind('obsV',el=>{obsV=+el.value;document.getElementById('obsVv').textContent=obsV.toFixed(2);});
 document.getElementById('lightCone').onchange=e=>lightCone=e.target.checked;
+bind('nDim',el=>{NH=+el.value;document.getElementById('nDimv').textContent=NH;});
 
 /* --- géométrie --- */
 function rotate(p, i, j, a){const c=Math.cos(a),s=Math.sin(a),pi=p[i],pj=p[j];p[i]=pi*c-pj*s;p[j]=pi*s+pj*c;}
@@ -406,6 +418,35 @@ function drawWire(ctx,w,h,geom,is4D){
     ctx.strokeStyle=col;
     ctx.beginPath();ctx.moveTo(P[0].X,P[0].Y);ctx.lineTo(P[1].X,P[1].Y);ctx.stroke();
   }
+}
+
+/* --- hypercube N-D (5→9) projeté, animé par le temps --- */
+let _hN=-1,_hG=null;
+function hyperGeom(n){
+  if(_hN===n)return _hG;
+  const V=[],E=[],M=1<<n;
+  for(let i=0;i<M;i++){const p=[];for(let k=0;k<n;k++)p.push((i>>k)&1?1:-1);V.push(p);}
+  for(let i=0;i<M;i++)for(let k=0;k<n;k++){const j=i^(1<<k);if(j>i)E.push([i,j]);}
+  _hN=n;_hG={V,E};return _hG;
+}
+function drawHyper(ctx,w,h,n){
+  const g=hyperGeom(n),cx=w/2,cy=h/2,scale=Math.min(w,h)*0.24;
+  ctx.lineWidth=1;
+  function tf(p0){
+    const p=p0.slice();
+    for(let k=0;k<n-1;k++)rotate(p,k,k+1,spin*(0.3+0.06*k));
+    rotate(p,0,n-1,spin*0.22);
+    for(let k=n-1;k>=3;k--){const dk=4+0.7*k,f=dk/(dk-p[k]);for(let m=0;m<k;m++)p[m]*=f;}
+    const d3=5.5,gg=d3/(d3-p[2]);
+    return {X:cx+p[0]*scale*gg,Y:cy-p[1]*scale*gg,g:gg};
+  }
+  for(const [a,b] of g.E){
+    const A=tf(g.V[a]),B=tf(g.V[b]);
+    const al=Math.max(0.05,Math.min(0.55,0.1+0.3*((A.g+B.g)/2-0.55)));
+    ctx.strokeStyle=`rgba(155,140,255,${al})`;
+    ctx.beginPath();ctx.moveTo(A.X,A.Y);ctx.lineTo(B.X,B.Y);ctx.stroke();
+  }
+  return `dim = ${n} (+ temps) · ${g.V.length} sommets · ${g.E.length} arêtes`;
 }
 
 /* --- univers bloc : espace-temps empilé --- */
@@ -526,6 +567,9 @@ function drawDim(){
     ctx.fillText("sphère (vue 3D)",cx,cy-h3-R-12);
     ctx.fillText("coupe perçue en 2D : un segment / cercle de rayon "+(rr/R).toFixed(2),cx,cy+30);
     read=`dim = 2 · h = ${sliceH.toFixed(2)} · rayon de coupe = ${(rr/R).toFixed(3)}`;
+  }
+  else if(DIM===9){
+    read = drawHyper(ctx,w,h,NH);
   }
   else if(DIM===4 && DOBJ==='bloc'){
     read = drawBlockUniverse(ctx,w,h);
