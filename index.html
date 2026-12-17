@@ -70,12 +70,21 @@
   @media(max-width:700px){.srcgrid{grid-template-columns:1fr}}
   .srcgrid .panel li{margin:4px 0;color:#cdd7e1;font-size:13.5px}
   .foot{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 10px}
+  .adv{display:none}
+  body.advanced .adv{display:block}
+  #shareBtn{background:#0b111b;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+  #shareBtn:hover{color:var(--txt);border-color:var(--accent)}
+  .obs{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <header>
   <h1><b>Dimensio</b> — labo des dimensions</h1>
   <span class="sub">visualiser objets &amp; matière de la 0D à la 4D · entrer ses propres formules</span>
+  <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+    <label class="toggle" style="margin:0"><input type="checkbox" id="advToggle"> Mode avancé</label>
+    <button id="shareBtn" type="button">🔗 Lien</button>
+  </div>
 </header>
 
 <nav>
@@ -174,7 +183,16 @@
           <label class="field">Position de départ x₀</label>
           <div class="row"><input type="range" id="sX0" min="-8" max="0" step="0.1" value="-6"><span class="val" id="sX0v">-6.0</span></div>
           <div class="seg"><button id="sPlay" class="active">▶ lancer</button><button id="sReset">↺ reset</button></div>
-          <div class="hint">Équation de Schrödinger dépendante du temps, résolue par split-step Fourier (ħ=m=1).</div>
+          <div class="hint">Équation de Schrödinger dépendante du temps, résolue par split-step Fourier (unités atomiques).</div>
+          <div class="adv">
+            <label class="field">ħ (Planck réduit)</label>
+            <div class="row"><input type="range" id="sHbar" min="0.3" max="2" step="0.05" value="1"><span class="val" id="sHbarv">1.00</span></div>
+            <label class="field">masse m</label>
+            <div class="row"><input type="range" id="sMass" min="0.3" max="3" step="0.05" value="1"><span class="val" id="sMassv">1.00</span></div>
+            <label class="field">position du détecteur x_d</label>
+            <div class="row"><input type="range" id="sDet" min="-8" max="10" step="0.5" value="4"><span class="val" id="sDetv">4.0</span></div>
+            <div class="hint">Grille : N=512 points, L=24 u.a. Observables ⟨x⟩, ⟨p⟩, ⟨E⟩, Δx·Δp et transmission affichés ci-dessous.</div>
+          </div>
         </div>
 
         <div id="ctrl-young" class="mctrl" style="display:none">
@@ -645,7 +663,7 @@ function fft(re,im,inv){
 /* ---- Schrödinger split-step ---- */
 const N=512, L=24, dx=L/N, dt=0.004;
 let psiR=new Float64Array(N), psiI=new Float64Array(N), Vx=new Float64Array(N);
-let kx=new Float64Array(N), running=true, sVfn=null, tsim=0;
+let kx=new Float64Array(N), running=true, sVfn=null, tsim=0, sHbar=1, sMass=1, sDet=4;
 for(let j=0;j<N;j++){const k=(j<N/2?j:j-N)*2*Math.PI/L;kx[j]=k;}
 function xAt(j){return -L/2+j*dx;}
 function compilePot(){
@@ -665,14 +683,17 @@ function schReset(){
 }
 function schStep(){
   for(let s=0;s<3;s++){
-    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/2,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/(2*sHbar),c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
     fft(psiR,psiI,false);
-    for(let j=0;j<N;j++){const ph=-kx[j]*kx[j]/2*dt,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    for(let j=0;j<N;j++){const ph=-sHbar*kx[j]*kx[j]/(2*sMass)*dt,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
     fft(psiR,psiI,true);
-    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/2,c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
+    for(let j=0;j<N;j++){const ph=-Vx[j]*dt/(2*sHbar),c=Math.cos(ph),si=Math.sin(ph);const r=psiR[j],i=psiI[j];psiR[j]=r*c-i*si;psiI[j]=r*si+i*c;}
     tsim+=dt;
   }
 }
+document.getElementById('sHbar').addEventListener('input',e=>{sHbar=+e.target.value;document.getElementById('sHbarv').textContent=sHbar.toFixed(2);});
+document.getElementById('sMass').addEventListener('input',e=>{sMass=+e.target.value;document.getElementById('sMassv').textContent=sMass.toFixed(2);});
+document.getElementById('sDet').addEventListener('input',e=>{sDet=+e.target.value;document.getElementById('sDetv').textContent=sDet.toFixed(1);});
 ['sK','sSig','sX0'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{
   document.getElementById(id+'v').textContent=(+e.target.value).toFixed(id==='sSig'?2:1);schReset();}));
 document.getElementById('sPot').addEventListener('input',()=>{compilePot();});
@@ -701,9 +722,27 @@ function drawSchrodinger(ctx,w,h){
   for(let j=0;j<N;j++){const X=x0+(x1-x0)*j/(N-1);const Y=baseY+ (psiR[j]/rmax)*40 - 0;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}
   ctx.stroke();
   ctx.strokeStyle='#2b3647';ctx.beginPath();ctx.moveTo(x0,baseY);ctx.lineTo(x1,baseY);ctx.stroke();
-  // norm check
-  let norm=0,xmean=0;for(let j=0;j<N;j++){norm+=dens[j]*dx;xmean+=xAt(j)*dens[j]*dx;}
-  document.getElementById('partReadout').textContent=`t = ${tsim.toFixed(2)} · ⟨x⟩ = ${xmean.toFixed(2)} · ∫|ψ|²dx = ${norm.toFixed(3)} (≈1 = conservé)`;
+  // axe x (graduations + unités)
+  ctx.strokeStyle='rgba(139,152,165,.3)';ctx.fillStyle='#8b98a5';ctx.font='10px sans-serif';ctx.textAlign='center';
+  for(let xv=-10;xv<=10;xv+=5){const fr=(xv+L/2)/L;if(fr<0||fr>1)continue;const X=x0+(x1-x0)*fr;ctx.beginPath();ctx.moveTo(X,baseY-3);ctx.lineTo(X,baseY+3);ctx.stroke();ctx.fillText(xv,X,baseY+15);}
+  ctx.textAlign='right';ctx.fillText('x (u.a.)',x1,baseY+15);ctx.textAlign='left';
+  const adv=document.body.classList.contains('advanced');
+  if(adv){const fr=(sDet+L/2)/L;if(fr>=0&&fr<=1){const X=x0+(x1-x0)*fr;ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(84,227,154,.6)';ctx.beginPath();ctx.moveTo(X,pad);ctx.lineTo(X,baseY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#54e39a';ctx.textAlign='center';ctx.fillText('détecteur',X,pad-1);ctx.textAlign='left';}}
+  // observables
+  let norm=0,xmean=0,x2=0,vmean=0;for(let j=0;j<N;j++){const d=dens[j]*dx;norm+=d;xmean+=xAt(j)*d;x2+=xAt(j)*xAt(j)*d;vmean+=Vx[j]*d;}
+  let txt=`t = ${tsim.toFixed(2)} · ⟨x⟩ = ${xmean.toFixed(2)} · ∫|ψ|²dx = ${norm.toFixed(3)} (≈1 conservé)`;
+  if(adv){
+    const pr=psiR.slice(),pi=psiI.slice();fft(pr,pi,false);
+    let sk=0,pm=0,p2=0;for(let j=0;j<N;j++){const a=pr[j]*pr[j]+pi[j]*pi[j];sk+=a;pm+=sHbar*kx[j]*a;p2+=sHbar*sHbar*kx[j]*kx[j]*a;}
+    pm/=sk;p2/=sk;
+    const dX=Math.sqrt(Math.max(0,x2-xmean*xmean)),dP=Math.sqrt(Math.max(0,p2-pm*pm));
+    const T=p2/(2*sMass),E=T+vmean;
+    let det=0;for(let j=0;j<N;j++)if(xAt(j)>sDet)det+=dens[j]*dx;
+    txt+=`\n⟨p⟩ = ${pm.toFixed(2)} · ⟨E⟩ = ${E.toFixed(2)} (T=${T.toFixed(2)}, V=${vmean.toFixed(2)})`;
+    txt+=`\nΔx·Δp = ${(dX*dP).toFixed(3)}  (limite ħ/2 = ${(sHbar/2).toFixed(2)})`;
+    txt+=`\nP(x > x_d) = ${det.toFixed(3)}  → transmission`;
+  }
+  document.getElementById('partReadout').textContent=txt;
   ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='left';
   ctx.fillText('|ψ|²',x0+4,pad+4);ctx.fillStyle='rgba(255,209,102,.8)';ctx.fillText('Re(ψ)',x0+44,pad+4);ctx.fillStyle='rgba(139,152,165,.7)';ctx.fillText('V(x)',x0+100,pad+4);
 }
@@ -857,9 +896,36 @@ function loop(){
   else if(activeTab==='part')drawPart();
   requestAnimationFrame(loop);
 }
+/* --- mode avancé + lien partageable --- */
+document.getElementById('advToggle').onchange=e=>document.body.classList.toggle('advanced',e.target.checked);
+const SHARE_IDS=['sPot','sK','sSig','sX0','sHbar','sMass','sDet','yLam','yD','yA','yDist','obsV','nDim','cQ'];
+function buildLink(){
+  const p=new URLSearchParams();
+  p.set('tab',activeTab);p.set('adv',document.body.classList.contains('advanced')?1:0);
+  if(activeTab==='dim'){p.set('d',DIM);p.set('o',DOBJ);}
+  if(activeTab==='part')p.set('m',MODEL);
+  SHARE_IDS.forEach(id=>{const el=document.getElementById(id);if(el)p.set(id,el.value);});
+  return location.origin+location.pathname+'#'+p.toString();
+}
+document.getElementById('shareBtn').onclick=async()=>{
+  const link=buildLink(),b=document.getElementById('shareBtn');
+  try{await navigator.clipboard.writeText(link);b.textContent='✓ copié';}catch(e){prompt('Copier ce lien :',link);b.textContent='🔗 Lien';}
+  setTimeout(()=>b.textContent='🔗 Lien',1500);
+};
+function applyHash(){
+  if(!location.hash)return;
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(p.get('adv')==='1'){document.body.classList.add('advanced');document.getElementById('advToggle').checked=true;}
+  const tab=p.get('tab');if(tab){const b=document.querySelector(`nav button[data-tab="${tab}"]`);if(b)b.click();}
+  const d=p.get('d');if(d!=null){const b=document.querySelector(`#dimSeg button[data-d="${d}"]`);if(b)b.click();const o=p.get('o');if(o){const s=document.getElementById('objSel');if(s){s.value=o;s.dispatchEvent(new Event('change'));}}}
+  const m=p.get('m');if(m){const s=document.getElementById('modelSel');s.value=m;s.dispatchEvent(new Event('change'));}
+  SHARE_IDS.forEach(id=>{const v=p.get(id);if(v==null)return;const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}});
+}
+
 refreshObjSel();
 compilePot();schReset();compileFormula();setPartExplain();
 window.addEventListener('resize',resizeAll);
+applyHash();
 loop();
 </script>
 </body>
