@@ -539,6 +539,38 @@ function drawBlockUniverse(ctx,w,h){
   return `v = ${obsV.toFixed(2)} c · présent t ≈ ${blocNow.toFixed(2)} · décalage de simultanéité Δt ≈ ${gap.toFixed(2)}`;
 }
 
+/* --- vue de l'habitant : ce qu'un être de la dimension perçoit réellement --- */
+function drawInhabitantView(ctx,w,h){
+  const bw=252,bh=94,bx=16,by=h-bh-14;
+  ctx.fillStyle='rgba(11,17,27,.92)';ctx.strokeStyle='#1f2836';ctx.lineWidth=1;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,bh,8);else ctx.rect(bx,by,bw,bh);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8b98a5';ctx.font='11px sans-serif';ctx.textAlign='left';
+  ctx.fillText('VUE DE L\u2019HABITANT ('+(DIM===9?'N':DIM)+'D)',bx+10,by+16);
+  const cxv=bx+bw/2, cyv=by+54, span=bw-40;
+  ctx.textAlign='center';
+  if(DIM===0){ctx.fillStyle='#cdd7e1';ctx.fillText('rien : un seul point, invisible',cxv,cyv);}
+  else if(DIM===1){
+    ctx.strokeStyle='#2b3647';ctx.beginPath();ctx.moveTo(bx+20,cyv);ctx.lineTo(bx+bw-20,cyv);ctx.stroke();
+    const X=bx+20+span*((Math.cos(spin)+1)/2);
+    ctx.fillStyle='#ff6b9d';ctx.beginPath();ctx.arc(X,cyv,4,0,7);ctx.fill();
+    ctx.fillStyle='#8b98a5';ctx.fillText('un point (le bout le plus proche)',cxv,by+bh-9);
+  }
+  else if(DIM===2 && DOBJ==='slice'){
+    const rr=Math.sqrt(Math.max(0,1-sliceH*sliceH)), half=span/2*rr;
+    ctx.strokeStyle='#2b3647';ctx.beginPath();ctx.moveTo(bx+20,cyv);ctx.lineTo(bx+bw-20,cyv);ctx.stroke();
+    ctx.strokeStyle='#ff6b9d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cxv-half,cyv);ctx.lineTo(cxv+half,cyv);ctx.stroke();ctx.lineWidth=1;
+    ctx.fillStyle='#8b98a5';ctx.fillText('un segment (longueur = coupe)',cxv,by+bh-9);
+  }
+  else if(DIM===3){
+    ctx.fillStyle='rgba(94,176,255,.25)';ctx.strokeStyle='#5eb0ff';ctx.beginPath();
+    if(DOBJ==='cube')ctx.rect(cxv-26,cyv-22,52,44);else ctx.arc(cxv,cyv,24,0,7);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#8b98a5';ctx.fillText('notre r\u00e9tine : une image 2D',cxv,by+bh-9);
+  }
+  else {ctx.fillStyle='#cdd7e1';ctx.fillText('une projection '+(DIM===4?'3D':'de dim. inf\u00e9rieure'),cxv,cyv);
+    ctx.fillStyle='#8b98a5';ctx.fillText('la dimension de plus reste cach\u00e9e',cxv,by+bh-9);}
+}
+
 function drawDim(){
   const {ctx,w,h}=fitCanvas(dimCanvas);
   ctx.clearRect(0,0,w,h);
@@ -616,6 +648,7 @@ function drawDim(){
       ? `dim = 4 · XW=${rXW.toFixed(2)} YW=${rYW.toFixed(2)} ZW=${rZW.toFixed(2)} · 16 sommets, 32 arêtes`
       : `dim = 3 · objet = ${DOBJ}`;
   }
+  if(showPerc) drawInhabitantView(ctx,w,h);
   document.getElementById('dimReadout').textContent=read;
 }
 
