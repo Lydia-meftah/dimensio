@@ -90,7 +90,7 @@
   .stage::before{content:"scene.exe";display:block;padding:var(--space-1) var(--space-2);background:var(--titlebar);color:var(--on-titlebar);font:500 16px/20px var(--font-display)}
   .stage canvas{margin:var(--space-2);width:calc(100% - 2 * var(--space-2))}
   canvas{width:100%;display:block;border-radius:0;background:var(--screen);box-shadow:var(--bevel-in);border:2px solid var(--chrome);touch-action:none}
-  .explain{border-radius:var(--radius-window);padding:0 var(--space-4) var(--space-4);margin-top:var(--space-6);overflow:hidden}
+  .explain{border-radius:var(--radius-window);padding:0 var(--space-4) var(--space-4);margin-top:var(--space-6)}
   .explain h4{margin:0 calc(-1 * var(--space-4)) var(--space-3);padding:var(--space-2) var(--space-4);border-bottom:2px solid var(--line);
     font:500 18px/24px var(--font-display);color:var(--hot);display:flex;align-items:center}
   .explain h4::after{content:"";margin-left:auto;width:30px;height:10px;
@@ -144,10 +144,93 @@
   #shareBtn{background:var(--sun);color:var(--on-sun);border:2px solid var(--line);box-shadow:var(--drop-hard)}
   #shareBtn:active{box-shadow:none;transform:translate(4px,4px)}
   .obs{font-variant-numeric:tabular-nums}
+
+  /* ================= couche « cute cyber 2000 » ================= */
+  ::selection{background:var(--hot);color:var(--on-accent)}
+  html{scrollbar-color:var(--chrome) var(--canvas)}
+  ::-webkit-scrollbar{width:16px;height:16px}
+  ::-webkit-scrollbar-track{background:var(--canvas)}
+  ::-webkit-scrollbar-thumb{background:var(--chrome);box-shadow:var(--bevel-out)}
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .cloud{position:absolute;fill:var(--cloud);opacity:.9;image-rendering:pixelated}
+  .cloud.c1{width:200px;top:18%;left:-220px;animation:drift 90s linear infinite}
+  .cloud.c2{width:140px;top:52%;left:-160px;animation:drift 120s linear -40s infinite}
+  .cloud.c3{width:260px;top:80%;left:-280px;animation:drift 150s linear -90s infinite}
+  @keyframes drift{to{transform:translateX(calc(100vw + 320px))}}
+  .twk{position:absolute;color:var(--sparkle);font:400 22px/1 var(--font-display);animation:twinkle 2.4s steps(3) infinite}
+  @keyframes twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.6)}}
+  :root,[data-theme="pastel"]{--cloud:#ffffff;--sparkle:#ffffff}
+  [data-theme="nuit"]{--cloud:#1a2333;--sparkle:#ffd166}
+
+  /* mascotte Steve */
+  .steve-box{display:flex;align-items:flex-end;gap:var(--space-2)}
+  .px-steve{width:44px;height:64px}
+  .px-steve .ink{fill:var(--ink)} .px-steve .blush{fill:var(--hot)}
+  .bubble{position:relative;background:var(--window);border:2px solid var(--line);border-radius:var(--radius-window);padding:var(--space-1) var(--space-3);
+    font:500 15px/20px var(--font-display);max-width:210px;margin-bottom:40px;box-shadow:var(--drop-hard)}
+  .bubble::after{content:"";position:absolute;left:-10px;bottom:8px;width:10px;height:10px;background:var(--window);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:skewY(-30deg)}
+  .px-steve{animation:bob 1.6s steps(2) infinite}
+  @keyframes bob{50%{transform:translateY(-3px)}}
+  .px-heart{width:14px;height:12px;fill:var(--hot);vertical-align:-1px}
+
+  /* bandeau défilant */
+  .marquee{max-width:1300px;margin:var(--space-4) auto 0;padding:0 22px;overflow:hidden}
+  .marquee-in{display:flex;overflow:hidden;background:var(--hot-soft);border:2px solid var(--line);
+    font:400 22px/30px var(--font-mono);color:var(--hot);white-space:nowrap}
+  .marquee-in span{flex:none;padding-right:var(--space-6);animation:scroll 28s linear infinite}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+
+  /* dentelle (bordure festonnée) sous les textes explicatifs */
+  .explain{position:relative;margin-bottom:14px}
+  .explain::after{content:"";position:absolute;left:12px;right:12px;bottom:-12px;height:10px;
+    background:radial-gradient(circle at 6px 0,var(--hot-soft) 5px,var(--line) 5.5px,var(--line) 7px,transparent 7.5px) 0 0/12px 10px repeat-x}
+
+  /* bureau : widgets façon blog perso */
+  .desk{max-width:1300px;margin:0 auto;padding:0 22px var(--space-6);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-6);align-items:start}
+  .win{background:var(--window);border:2px solid var(--line);box-shadow:var(--drop-hard)}
+  .win.soft{border-radius:var(--radius-window);overflow:hidden}
+  .win .tbar.soft{background:var(--window);color:var(--ink);border-bottom:2px solid var(--line);padding:var(--space-1) var(--space-3)}
+  .dots{display:inline-flex;gap:4px}.dots i{width:10px;height:10px;border:2px solid currentColor;border-radius:99px}
+  .win .in{padding:var(--space-3) var(--space-4);font-size:14px;line-height:22px}
+  .status-list{list-style:none;margin:0;padding:0}
+  .status-list li{display:flex;gap:var(--space-2)} .status-list b{min-width:64px;color:var(--ink-muted);font-weight:600}
+  .player{display:grid;gap:var(--space-2)}
+  .player .track{font:400 20px/22px var(--font-mono);background:var(--screen);color:#54e39a;padding:var(--space-1) var(--space-2);box-shadow:var(--bevel-in);overflow:hidden;white-space:nowrap}
+  .player .ctrls{display:flex;gap:var(--space-2);align-items:center}
+  .player .bar{flex:1;height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;background:var(--canvas)}
+  .player .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s steps(2)}
+  .eq{display:flex;gap:2px;align-items:flex-end;height:22px}
+  .eq i{width:5px;height:4px;background:var(--hot)}
+  .playing .eq i{animation:eq .5s steps(3) infinite alternate}
+  .eq i:nth-child(2){animation-delay:-.2s}.eq i:nth-child(3){animation-delay:-.35s}.eq i:nth-child(4){animation-delay:-.1s}
+  @keyframes eq{from{height:4px}to{height:22px}}
+  .counter{display:flex;gap:2px;justify-content:center;margin:var(--space-2) 0}
+  .counter span{width:22px;height:30px;display:grid;place-items:center;background:var(--screen);color:#ff6b9d;font:400 28px/1 var(--font-mono);box-shadow:var(--bevel-in)}
+  .badges{display:flex;flex-wrap:wrap;gap:6px}
+  .b88{width:88px;height:31px;display:flex;align-items:center;justify-content:center;gap:4px;border:2px outset var(--chrome);
+    font:400 15px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.02em;text-align:center}
+  .b88.k1{background:#000080;color:#ffffff}.b88.k2{background:#ffe14d;color:#1b1b2a}.b88.k3{background:#ffd6e5;color:#8a1d45}
+  .b88.k4{background:#1b1b2a;color:#54e39a}.b88.k5{background:#a8d58a;color:#1b1b2a}.b88.k6{background:#ffffff;color:#2f5fc4}
+  .uc{font:400 18px/1 var(--font-mono);color:var(--on-sun);background:repeating-linear-gradient(45deg,var(--sun) 0 10px,#1b1b2a 10px 20px);padding:3px}
+  .uc span{display:block;background:var(--sun);padding:4px 8px;text-align:center}
+
+  /* paillettes qui suivent la souris */
+  .spark{position:fixed;pointer-events:none;z-index:99;font:400 16px/1 var(--font-display);color:var(--hot);animation:fall .8s steps(4) forwards}
+  .spark:nth-child(3n){color:var(--accent2)}.spark:nth-child(3n+1){color:var(--goldfish)}
+  @keyframes fall{to{opacity:0;transform:translateY(24px) scale(.4)}}
+  @media(max-width:700px){.steve-box{display:none}}
+  @media (prefers-reduced-motion: reduce){
+    .cloud,.twk,.px-steve,.marquee-in span,.playing .eq i,.sticker{animation:none!important}
+    .cloud.c1{transform:translateX(30vw)}.cloud.c2{transform:translateX(70vw)}.cloud.c3{transform:translateX(15vw)}
+    .spark{display:none}
+  }
 </style>
 
 </head>
 <body>
+<div class="sky" aria-hidden="true"><svg class="cloud c1" viewBox="0 0 20 6" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/></svg><svg class="cloud c2" viewBox="0 0 20 6" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/></svg><svg class="cloud c3" viewBox="0 0 20 6" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/></svg>
+  <span class="twk" style="left:6%;top:30%">✦</span><span class="twk" style="left:92%;top:40%;animation-delay:-1s">✧</span><span class="twk" style="left:84%;top:88%;animation-delay:-1.6s">✦</span><span class="twk" style="left:3%;top:72%;animation-delay:-.5s">✧</span>
+</div>
 <header>
   <div class="hero">
     <div class="tbar" aria-hidden="true"><span class="t">dimensio.exe</span><span class="ctl">_</span><span class="ctl">□</span><span class="ctl">×</span></div>
@@ -156,15 +239,23 @@
         <h1>Le <em>labo</em> des <strong>dimensions</strong></h1>
         <span class="sub">visualiser objets &amp; matière de la 0D à la 4D · entrer ses propres formules</span>
       </div>
+      <div class="steve-box">
+        <div class="bubble">salut ! moi c'est Steve, je vis en 1D ✦</div>
+        <svg class="px-steve" viewBox="0 0 11 16" shape-rendering="crispEdges" aria-hidden="true"><g class="ink"><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="1" y="15" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/></g><rect class="blush" x="2" y="3" width="1" height="1"/><rect class="blush" x="8" y="3" width="1" height="1"/></svg>
+      </div>
       <div class="hero-tools">
         <label class="toggle" style="margin:0"><input type="checkbox" id="advToggle"> Mode avancé</label>
         <button id="themeBtn" class="btn" type="button" aria-pressed="false">☾ nuit</button>
         <button id="shareBtn" class="btn" type="button">Lien ↗</button>
+        <label class="toggle" style="margin:0"><input type="checkbox" id="sparkToggle" checked> paillettes ✦</label>
       </div>
     </div>
   </div>
   <span class="sticker" aria-hidden="true">4D</span>
+  <span class="twk" style="left:10px;top:-14px" aria-hidden="true">✦</span><span class="twk" style="left:46%;top:-20px;animation-delay:-.8s" aria-hidden="true">✧</span>
 </header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-in"><span>✦ bienvenue dans le labo ✦ 0D · 1D · 2D · 3D · 4D ✦ chaque dimension en plus, c'est du sens en plus ✦ teste tes propres formules ✦ ψ ✦ tesseract ✦ bouteille de Klein ✦ fentes de Young </span><span>✦ bienvenue dans le labo ✦ 0D · 1D · 2D · 3D · 4D ✦ chaque dimension en plus, c'est du sens en plus ✦ teste tes propres formules ✦ ψ ✦ tesseract ✦ bouteille de Klein ✦ fentes de Young </span></div></div>
 
 <nav>
   <button data-tab="dim" class="active">Dimensions</button>
@@ -358,6 +449,40 @@
     <p class="foot">Inspiré de la vidéo « Les dimensions expliquées par un stickman » (EGO). Les modèles physiques sont simplifiés à visée pédagogique — pas un outil de calcul de référence.</p>
   </section>
 </main>
+<section class="desk" aria-label="Le bureau de Dimensio">
+  <div class="win soft">
+    <div class="tbar soft"><span class="t">status.txt</span><span class="dots"><i></i><i></i></span></div>
+    <div class="in"><ul class="status-list">
+      <li><b>statut</b><span id="stStatus">en train de plier un tesseract</span></li>
+      <li><b>humeur</b><span>curieuse <svg class="px-heart" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></svg></span></li>
+      <li><b>lit</b><span><i>Flatland</i>, E. A. Abbott</span></li>
+      <li><b>écoute</b><span>radio-dimensio.exe</span></li>
+    </ul></div>
+  </div>
+  <div class="win">
+    <div class="tbar"><span class="t">radio-dimensio.exe</span><span class="ctl">_</span><span class="ctl">×</span></div>
+    <div class="in player" id="player">
+      <div class="track" id="trackName">♪ arpège-de-minkowski.mid</div>
+      <div class="ctrls"><button class="btn" id="radioBtn" type="button" aria-pressed="false">▶</button><span class="bar"><i id="radioBar"></i></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+  <div class="win soft">
+    <div class="tbar soft"><span class="t">compteur.exe</span><span class="dots"><i></i><i></i></span></div>
+    <div class="in" style="text-align:center">tu es venu·e
+      <div class="counter" id="visitCounter" aria-live="polite"></div>
+      fois sur ce navigateur <svg class="px-heart" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></svg></div>
+  </div>
+  <div class="win">
+    <div class="tbar"><span class="t">liens.htm</span><span class="ctl">×</span></div>
+    <div class="in">
+      <div class="badges">
+        <span class="b88 k1">✦ canvas</span><span class="b88 k2">math.js</span><span class="b88 k3">♡ 4D</span>
+        <span class="b88 k4">&gt; MIT_</span><span class="b88 k5">no build</span><span class="b88 k6">1024×768</span>
+      </div>
+      <div class="uc" style="margin-top:12px"><span>⚠ labo en construction ⚠</span></div>
+    </div>
+  </div>
+</section>
 <div class="foot">Dimensio · licence MIT · fait pour être prolongé</div>
 
 <script>
@@ -1049,6 +1174,37 @@ document.getElementById('shareBtn').onclick=async()=>{
   try{await navigator.clipboard.writeText(link);b.textContent='✓ copié';}catch(e){prompt('Copier ce lien :',link);b.textContent='Lien ↗';}
   setTimeout(()=>b.textContent='Lien ↗',1500);
 };
+
+/* ================= couche « cute cyber 2000 » ================= */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+/* compteur de visites (local à ce navigateur) */
+(function(){let n=1;try{n=(+localStorage.getItem('dimensio-visits')||0)+1;localStorage.setItem('dimensio-visits',n);}catch(e){}
+  document.getElementById('visitCounter').innerHTML=String(n).padStart(6,'0').split('').map(d=>`<span>${d}</span>`).join('');})();
+/* statut qui suit l'onglet */
+const STATUS={dim:'en train de plier un tesseract',part:'en train de faire passer un photon par deux fentes',about:'en train de relire Flatland'};
+tabs.forEach(b=>b.addEventListener('click',()=>{document.getElementById('stStatus').textContent=STATUS[b.dataset.tab]||STATUS.dim;}));
+/* radio chiptune (Web Audio, aucun fichier) */
+(function(){
+  const NOTES=[[0,4,7,12],[5,9,12,17],[7,11,14,19],[3,7,10,15]],ROOT=261.63,STEP=0.16;
+  let ac=null,timer=null,i=0,gain=null;
+  const btn=document.getElementById('radioBtn'),bar=document.getElementById('radioBar'),pl=document.getElementById('player');
+  function tick(){const chord=NOTES[Math.floor(i/8)%4],n=chord[i%4]+(i%8>=4?12:0),t=ac.currentTime;
+    const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=ROOT*Math.pow(2,n/12);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+STEP*0.9);
+    o.connect(g).connect(gain);o.start(t);o.stop(t+STEP);i=(i+1)%32;bar.style.width=(i/32*100)+'%';}
+  btn.onclick=()=>{
+    if(timer){clearInterval(timer);timer=null;btn.textContent='▶';btn.setAttribute('aria-pressed','false');pl.classList.remove('playing');return;}
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.gain.value=0.8;gain.connect(ac.destination);}
+    ac.resume();timer=setInterval(tick,STEP*1000);btn.textContent='❚❚';btn.setAttribute('aria-pressed','true');pl.classList.add('playing');};
+})();
+/* paillettes qui suivent la souris */
+(function(){const t=document.getElementById('sparkToggle');let last=0;
+  try{if(localStorage.getItem('dimensio-sparkles')==='0')t.checked=false;}catch(e){}
+  t.onchange=()=>{try{localStorage.setItem('dimensio-sparkles',t.checked?'1':'0');}catch(e){}};
+  addEventListener('pointermove',e=>{if(!t.checked||reduceMotion.matches||e.pointerType!=='mouse')return;const now=performance.now();if(now-last<45)return;last=now;
+    const s=document.createElement('span');s.className='spark';s.textContent=Math.random()<.5?'✦':'✧';
+    s.style.left=(e.clientX+6)+'px';s.style.top=(e.clientY+6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),800);},{passive:true});
+})();
 /* --- thème pastel / nuit --- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('dimensio-theme',t);}catch(e){}
   const b=document.getElementById('themeBtn');b.textContent=t==='nuit'?'☀ pastel':'☾ nuit';b.setAttribute('aria-pressed',t==='nuit');}
