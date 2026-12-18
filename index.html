@@ -345,6 +345,8 @@
             <span class="chip" data-pot="0.5*x^2">harmonique</span>
             <span class="chip" data-pot="x<-2||x>2 ? 0 : 8">barrière</span>
             <span class="chip" data-pot="abs(x)>5 ? 40 : 0">puits</span>
+            <span class="chip" data-pot="8*exp(-x^2/0.5)">barrière lissée</span>
+            <span class="chip" data-pot="-6/cosh(x)^2">puits lissé (sech²)</span>
           </div>
           <label class="field">Impulsion initiale k₀</label>
           <div class="row"><input type="range" id="sK" min="-6" max="6" step="0.1" value="3"><span class="val" id="sKv">3.0</span></div>
@@ -362,6 +364,9 @@
             <label class="field">position du détecteur x_d</label>
             <div class="row"><input type="range" id="sDet" min="-8" max="10" step="0.5" value="4"><span class="val" id="sDetv">4.0</span></div>
             <div class="hint">Grille : N=512 points, L=24 u.a. Observables ⟨x⟩, ⟨p⟩, ⟨E⟩, Δx·Δp et transmission affichés ci-dessous.</div>
+            <label class="field">Outils recherche</label>
+            <div class="seg"><button id="sCsv">⬇ CSV</button><button id="sPng">⬇ PNG</button><button id="sEig">E₀ relaxation</button></div>
+            <div class="hint" id="sEigOut"></div>
           </div>
         </div>
 
@@ -925,7 +930,7 @@ function fft(re,im,inv){
 /* ---- Schrödinger split-step ---- */
 const N=512, L=24, dx=L/N, dt=0.004;
 let psiR=new Float64Array(N), psiI=new Float64Array(N), Vx=new Float64Array(N);
-let kx=new Float64Array(N), running=true, sVfn=null, tsim=0, sHbar=1, sMass=1, sDet=4;
+let kx=new Float64Array(N), running=true, sVfn=null, tsim=0, sHbar=1, sMass=1, sDet=4, E0ref=null;
 for(let j=0;j<N;j++){const k=(j<N/2?j:j-N)*2*Math.PI/L;kx[j]=k;}
 function xAt(j){return -L/2+j*dx;}
 function compilePot(){
@@ -942,6 +947,7 @@ function schReset(){
   for(let j=0;j<N;j++){const x=xAt(j);const g=Math.exp(-((x-x0)*(x-x0))/(2*sig*sig));
     psiR[j]=g*Math.cos(k0*x);psiI[j]=g*Math.sin(k0*x);norm+=g*g*dx;}
   const s=1/Math.sqrt(norm);for(let j=0;j<N;j++){psiR[j]*=s;psiI[j]*=s;}
+  E0ref=schEnergy().E;
 }
 function schStep(){
   for(let s=0;s<3;s++){
@@ -962,6 +968,53 @@ document.getElementById('sPot').addEventListener('input',()=>{compilePot();});
 document.querySelectorAll('[data-pot]').forEach(c=>c.onclick=()=>{document.getElementById('sPot').value=c.dataset.pot;compilePot();schReset();});
 document.getElementById('sPlay').onclick=function(){running=!running;this.textContent=running?'⏸ pause':'▶ lancer';};
 document.getElementById('sReset').onclick=schReset;
+
+/* ---- couche recherche : énergie, référence analytique, états propres, export ---- */
+function schEnergy(){
+  let vmean=0,norm=0;for(let j=0;j<N;j++){const d=psiR[j]*psiR[j]+psiI[j]*psiI[j];norm+=d*dx;vmean+=Vx[j]*d*dx;}
+  const pr=psiR.slice(),pi=psiI.slice();fft(pr,pi,false);
+  let sk=0,p2=0;for(let j=0;j<N;j++){const a=pr[j]*pr[j]+pi[j]*pi[j];sk+=a;p2+=sHbar*sHbar*kx[j]*kx[j]*a;}
+  p2/=sk;return {E:p2/(2*sMass)+vmean, norm};
+}
+function analyticNote(){
+  const pot=document.getElementById('sPot').value.replace(/\s/g,'');
+  if(pot==='0.5*x^2'){const w=Math.sqrt(1/sMass);return `réf. analytique — oscillateur : ω=${w.toFixed(3)}, E₀=ħω/2=${(sHbar*w/2).toFixed(3)}, période=${(2*Math.PI/w).toFixed(2)}`;}
+  if(pot==='0')return 'réf. analytique — particule libre : ⟨p⟩ et ⟨E⟩ constants, σ(t) croissant';
+  if(pot.replace(/\s/g,'')==='x<-2||x>2?0:8')return 'réf. analytique — barrière carrée V₀=8, a=4 : T(E) par la formule de l\'effet tunnel';
+  return 'V(x) personnalisé — pas de référence analytique';
+}
+// état fondamental par relaxation en temps imaginaire (sur une copie, ne perturbe pas la simu)
+function groundStateEnergy(){
+  let r=new Float64Array(N),i=new Float64Array(N);
+  for(let j=0;j<N;j++)r[j]=Math.exp(-xAt(j)*xAt(j)/4);
+  const dtau=0.01, renorm=()=>{let s=0;for(let j=0;j<N;j++)s+=(r[j]*r[j]+i[j]*i[j])*dx;s=1/Math.sqrt(s);for(let j=0;j<N;j++){r[j]*=s;i[j]*=s;}};
+  renorm();
+  for(let it=0;it<800;it++){
+    for(let j=0;j<N;j++){const f=Math.exp(-Vx[j]*dtau/(2*sHbar));r[j]*=f;i[j]*=f;}
+    fft(r,i,false);for(let j=0;j<N;j++){const f=Math.exp(-sHbar*kx[j]*kx[j]/(2*sMass)*dtau);r[j]*=f;i[j]*=f;}fft(r,i,true);
+    for(let j=0;j<N;j++){const f=Math.exp(-Vx[j]*dtau/(2*sHbar));r[j]*=f;i[j]*=f;}
+    renorm();
+  }
+  let vmean=0;for(let j=0;j<N;j++)vmean+=Vx[j]*(r[j]*r[j]+i[j]*i[j])*dx;
+  const pr=r.slice(),pi=i.slice();fft(pr,pi,false);
+  let sk=0,p2=0;for(let j=0;j<N;j++){const a=pr[j]*pr[j]+pi[j]*pi[j];sk+=a;p2+=sHbar*sHbar*kx[j]*kx[j]*a;}
+  p2/=sk;return p2/(2*sMass)+vmean;
+}
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+function exportCSV(){
+  const g=id=>document.getElementById(id).value;
+  let s=`# Dimensio — paquet d'onde quantique 1D (Schrödinger)\n# methode: split-step Fourier (unites atomiques)\n# N=${N}, L=${L}, dx=${dx.toFixed(5)}, dt=${(3*dt).toFixed(4)}\n# hbar=${sHbar}, m=${sMass}, V(x)=${g('sPot')}\n# k0=${g('sK')}, sigma=${g('sSig')}, x0=${g('sX0')}, t=${tsim.toFixed(3)}\n# date=${new Date().toISOString()}\nx,densite_psi2,Re_psi,Im_psi,V\n`;
+  for(let j=0;j<N;j++)s+=`${xAt(j).toFixed(5)},${(psiR[j]*psiR[j]+psiI[j]*psiI[j]).toExponential(6)},${psiR[j].toExponential(6)},${psiI[j].toExponential(6)},${Vx[j].toFixed(5)}\n`;
+  dl(`dimensio_psi_t${tsim.toFixed(2)}.csv`,new Blob([s],{type:'text/csv'}));
+}
+function exportPNG(){const cv=activeTab==='dim'?document.getElementById('dimCanvas'):document.getElementById('partCanvas');cv.toBlob(b=>dl(`dimensio_${activeTab}.png`,b),'image/png');}
+document.getElementById('sCsv').onclick=exportCSV;
+document.getElementById('sPng').onclick=exportPNG;
+document.getElementById('sEig').onclick=()=>{
+  const e0=groundStateEnergy(), pot=document.getElementById('sPot').value.replace(/\s/g,'');
+  let cmp='';if(pot==='0.5*x^2'){const w=Math.sqrt(1/sMass);cmp=` · théorie ħω/2 = ${(sHbar*w/2).toFixed(4)}`;}
+  document.getElementById('sEigOut').textContent=`E₀ (relaxation) = ${e0.toFixed(4)} u.a.${cmp}`;
+};
 
 function drawSchrodinger(ctx,w,h){
   if(running)schStep();
@@ -1003,6 +1056,10 @@ function drawSchrodinger(ctx,w,h){
     txt+=`\n⟨p⟩ = ${pm.toFixed(2)} · ⟨E⟩ = ${E.toFixed(2)} (T=${T.toFixed(2)}, V=${vmean.toFixed(2)})`;
     txt+=`\nΔx·Δp = ${(dX*dP).toFixed(3)}  (limite ħ/2 = ${(sHbar/2).toFixed(2)})`;
     txt+=`\nP(x > x_d) = ${det.toFixed(3)}  → transmission`;
+    const drift=E0ref?((E-E0ref)/Math.abs(E0ref)*1e6):0;
+    txt+=`\ndérive ΔE/E₀ = ${drift.toFixed(0)} ppm · Δnorm = ${(norm-1).toExponential(1)}`;
+    txt+=`\nméthode : split-step Fourier · N=${N} · L=${L} · dt=${(3*dt).toFixed(3)} u.a.`;
+    txt+=`\n${analyticNote()}`;
   }
   document.getElementById('partReadout').textContent=txt;
   ctx.fillStyle='#8b98a5';ctx.font='12px sans-serif';ctx.textAlign='left';
