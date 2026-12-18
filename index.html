@@ -539,6 +539,20 @@ function drawBlockUniverse(ctx,w,h){
   return `v = ${obsV.toFixed(2)} c · présent t ≈ ${blocNow.toFixed(2)} · décalage de simultanéité Δt ≈ ${gap.toFixed(2)}`;
 }
 
+/* --- Steve, le bonhomme bâton --- */
+function drawSteve(ctx,x,footY){
+  ctx.strokeStyle='#e6edf3';ctx.lineWidth=2;ctx.lineCap='round';
+  const headR=7, headY=footY-46, shoulderY=headY+headR+7;
+  ctx.beginPath();ctx.arc(x,headY,headR,0,7);ctx.stroke();                 // tête
+  ctx.beginPath();ctx.moveTo(x,headY+headR);ctx.lineTo(x,footY-18);ctx.stroke(); // corps
+  ctx.beginPath();ctx.moveTo(x,footY-18);ctx.lineTo(x-8,footY);ctx.moveTo(x,footY-18);ctx.lineTo(x+8,footY);ctx.stroke(); // jambes
+  ctx.beginPath();ctx.moveTo(x,shoulderY);ctx.lineTo(x+11,shoulderY+9);    // bras droit
+  ctx.moveTo(x,shoulderY);ctx.lineTo(x-17,shoulderY-5);ctx.stroke();       // bras gauche qui pointe
+  ctx.fillStyle='#e6edf3';ctx.beginPath();ctx.arc(x-2.4,headY-1,1.1,0,7);ctx.arc(x+2.4,headY-1,1.1,0,7);ctx.fill(); // yeux
+  ctx.lineCap='butt';
+  return {handX:x-17, handY:shoulderY-5};
+}
+
 /* --- vue de l'habitant : ce qu'un être de la dimension perçoit réellement --- */
 function drawInhabitantView(ctx,w,h){
   const bw=252,bh=94,bx=16,by=h-bh-14;
@@ -569,6 +583,17 @@ function drawInhabitantView(ctx,w,h){
   }
   else {ctx.fillStyle='#cdd7e1';ctx.fillText('une projection '+(DIM===4?'3D':'de dim. inf\u00e9rieure'),cxv,cyv);
     ctx.fillStyle='#8b98a5';ctx.fillText('la dimension de plus reste cach\u00e9e',cxv,by+bh-9);}
+  // Steve pointe vers ce qu'il voit
+  if(bx+bw+60<w){
+    const sx=bx+bw+42, footY=by+bh-6;
+    const hand=drawSteve(ctx,sx,footY);
+    ctx.strokeStyle='rgba(84,227,154,.45)';ctx.setLineDash([3,3]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(hand.handX,hand.handY);ctx.lineTo(bx+bw-6,by+14);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#54e39a';ctx.font='italic 11px sans-serif';ctx.textAlign='left';
+    ctx.fillText('\u00ab voici ce que je vois \u00bb',sx+16,by+18);
+    ctx.fillStyle='#8b98a5';ctx.font='11px sans-serif';
+    ctx.fillText('Steve',sx-14,footY+14);
+  }
 }
 
 function drawDim(){
